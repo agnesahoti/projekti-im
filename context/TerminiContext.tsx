@@ -1,4 +1,6 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
+import { Alert } from "react-native";
+import { supabase } from "../lib/supabase";
 
 export type Termin = {
   biznesId: string;
@@ -8,7 +10,7 @@ export type Termin = {
   cmimi: string;
   data: string;
   ora: string;
-  para: number; // sa persona janë para teje në radhë
+  para: number;
 };
 
 type Vlerat = {
@@ -17,17 +19,46 @@ type Vlerat = {
   anulo: () => void;
 };
 
+const emratKlienteve = [
+  "Besnik",
+  "Valon",
+  "Dren",
+  "Lirim",
+  "Arlind",
+];
+
 const TerminiContext = createContext<Vlerat | null>(null);
 
-// E mbështjell gjithë aplikacionin, që çdo ekran ta shohë të njëjtin termin.
 export function TerminiProvider({ children }: { children: ReactNode }) {
   const [termini, setTermini] = useState<Termin | null>(null);
+  const [radhaEmrave, setRadhaEmrave] = useState(0);
+
+  const rezervo = async (t: Termin) => {
+    const emri = emratKlienteve[radhaEmrave % emratKlienteve.length];
+
+    const { error } = await supabase.from("Terminet").insert({
+      emri_klientit: emri,
+      ora: t.ora,
+      sherbimi: t.sherbimi,
+      biznesi_id: Number(t.biznesId),
+      data: t.data,
+    });
+
+    if (error) {
+      Alert.alert("Gabim", error.message);
+      return;
+    }
+
+    setTermini(t);
+    setRadhaEmrave((nr) => nr + 1);
+    Alert.alert("Sukses", `Termini u ruajt për ${emri}!`);
+  };
 
   return (
     <TerminiContext.Provider
       value={{
         termini,
-        rezervo: (t) => setTermini(t),
+        rezervo,
         anulo: () => setTermini(null),
       }}
     >
@@ -38,8 +69,10 @@ export function TerminiProvider({ children }: { children: ReactNode }) {
 
 export function useTermini(): Vlerat {
   const vlerat = useContext(TerminiContext);
+
   if (!vlerat) {
     throw new Error("useTermini duhet përdorur brenda TerminiProvider");
   }
+
   return vlerat;
 }
