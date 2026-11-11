@@ -4,15 +4,14 @@ import { useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ngjyrat } from "../../constants/ngjyrat";
-import { useTermini } from "../../context/TerminiContext";
 import { bizneset } from "../../data/bizneset";
+import { supabase } from "../../lib/supabase";
 import { gjejDitet, muajiTekst } from "../../utils/data";
 
 export default function ZgjedhTerminin() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { rezervo } = useTermini();
 
   const biznes = bizneset.find((b) => b.id === id);
 
@@ -27,21 +26,23 @@ export default function ZgjedhTerminin() {
   const ditet = gjejDitet(4);
   const sh = biznes.sherbimet[sherbimi];
 
-  const konfirmo = () => {
+  const konfirmo = async () => {
     if (!ora) {
       Alert.alert("Zgjidh orën", "Zgjidh një orë para se të rezervosh.");
       return;
     }
-    rezervo({
-      biznesId: biznes.id,
-      biznesEmri: biznes.emri,
+    const { error } = await supabase.from("terminet").insert({
+      biznes_id: Number(biznes.id),
+      biznes_emri: biznes.emri,
       sherbimi: sh.emri,
-      kohezgjatja: sh.kohezgjatja,
       cmimi: sh.cmimi,
       data: ditet[dita].etiketa,
       ora,
-      para: biznes.radha,
     });
+    if (error) {
+      Alert.alert("Gabim", error.message);
+      return;
+    }
     router.replace("/terminet");
   };
 
