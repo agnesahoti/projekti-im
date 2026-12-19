@@ -1,7 +1,12 @@
+import { Image } from "expo-image";
 import { useState } from "react";
 import { Alert, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import Mjegulla from "../components/Mjegulla";
 import { ngjyrat } from "../constants/ngjyrat";
+import { serif } from "../constants/shkronjat";
+import { fotot } from "../data/fotot";
+import { salloni } from "../data/salloni";
 import { supabase } from "../lib/supabase";
 
 export default function Login() {
@@ -31,16 +36,25 @@ export default function Login() {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.forma}>
-        <Text style={styles.titulli}>Rezervo Online</Text>
-        <Text style={styles.nentitulli}>Hyr ose krijo llogari</Text>
+    <View style={styles.container}>
+      <View style={styles.foto}>
+        <Image source={fotot.thonjNgjyra} style={StyleSheet.absoluteFill} contentFit="cover" />
+        <Mjegulla lartesia={170} />
+        <View style={styles.fotoTekst}>
+          <Text style={styles.etiketa}>{salloni.emri.toUpperCase()}</Text>
+          <Text style={styles.titulli}>Thonj, flokë dhe qerpikë të përsosur</Text>
+        </View>
+      </View>
+
+      <SafeAreaView edges={["bottom"]} style={styles.forma}>
+        <Text style={styles.nentitulli}>Hyr ose krijo llogari për të rezervuar</Text>
 
         <TextInput
           style={styles.input}
           placeholder="Email"
           placeholderTextColor={ngjyrat.gri}
           autoCapitalize="none"
+          autoCorrect={false}
           keyboardType="email-address"
           value={email}
           onChangeText={setEmail}
@@ -50,6 +64,8 @@ export default function Login() {
           style={styles.input}
           placeholder="Fjalëkalimi (min. 6 shkronja)"
           placeholderTextColor={ngjyrat.gri}
+          autoCapitalize="none"
+          autoCorrect={false}
           secureTextEntry
           value={fjalekalimi}
           onChangeText={setFjalekalimi}
@@ -62,16 +78,19 @@ export default function Login() {
         <Pressable style={styles.butoniDytesor} onPress={krijo} disabled={ngarkon}>
           <Text style={styles.butoniDytesorTekst}>Krijo llogari</Text>
         </Pressable>
-      </View>
-    </SafeAreaView>
+      </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: ngjyrat.sfondi, justifyContent: "center" },
+  container: { flex: 1, backgroundColor: ngjyrat.sfondi },
+  foto: { height: 300, overflow: "hidden", borderBottomLeftRadius: 32, borderBottomRightRadius: 32 },
+  fotoTekst: { position: "absolute", left: 24, right: 24, bottom: 24, gap: 6 },
+  etiketa: { fontSize: 12, fontWeight: "700", letterSpacing: 1.2, color: ngjyrat.tekstiNeNaten },
+  titulli: { fontFamily: serif, fontSize: 28, lineHeight: 32, color: ngjyrat.bardhe },
   forma: { padding: 24, gap: 12 },
-  titulli: { fontSize: 30, fontWeight: "800", color: ngjyrat.teksti },
-  nentitulli: { fontSize: 15, color: ngjyrat.gri, marginBottom: 12 },
+  nentitulli: { fontSize: 15, color: ngjyrat.gri, marginBottom: 4 },
   input: {
     height: 52,
     paddingHorizontal: 16,

@@ -21,16 +21,18 @@ export default function RootLayout() {
   if (!gati) return null;
 
   return (
-    <Stack>
+    <Stack screenOptions={{ headerShown: false }}>
       <Stack.Protected guard={!!session}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen
-          name="biznes/[id]"
-          options={{ title: "Biznesi", headerBackTitle: "Mbrapa" }}
-        />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="sherbimet" />
+        <Stack.Screen name="specialisti" />
+        <Stack.Screen name="orari" />
+        <Stack.Screen name="galeria" />
+        <Stack.Screen name="ofertat" />
+        <Stack.Screen name="historiku" />
       </Stack.Protected>
       <Stack.Protected guard={!session}>
-        <Stack.Screen name="login" options={{ headerShown: false }} />
+        <Stack.Screen name="login" />
       </Stack.Protected>
     </Stack>
   );

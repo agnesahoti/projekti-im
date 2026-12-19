@@ -1,263 +1,201 @@
 import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
-import {
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-import BiznesKarte from "../../components/BiznesKarte";
+import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Mjegulla from "../../components/Mjegulla";
 import { ngjyrat } from "../../constants/ngjyrat";
-import { supabase } from "../../lib/supabase";
-import {
-  bizneset,
-  kategorite,
-  type Biznes,
-  type IkonaEmri,
-  type Kategoria,
-} from "../../data/bizneset";
+import { serif } from "../../constants/shkronjat";
+import { fotot } from "../../data/fotot";
+import { galeria, kategorite, radhaTani, salloni } from "../../data/salloni";
 
 export default function Kryefaqja() {
   const router = useRouter();
-
-  const [kategoria, setKategoria] = useState("Të gjitha");
-  const [kerkimi, setKerkimi] = useState("");
-  const [listaBizneseve, setListaBizneseve] = useState<Biznes[]>([]);
-  const [ngarkohet, setNgarkohet] = useState(true);
-  const [gabim, setGabim] = useState<string | null>(null);
-
-  useEffect(() => {
-    async function merrBizneset() {
-      const { data, error } = await supabase
-        .from("bizneset")
-        .select("id, emri, kategoria, distanca, orari")
-        .order("id");
-
-      if (error) {
-        setGabim(error.message);
-        setNgarkohet(false);
-        return;
-      }
-
-      const teDhena = (data ?? []).map((r) => {
-        const ekzistues = bizneset.find(
-          (b) => b.id === String(r.id)
-        );
-
-        if (ekzistues) {
-          return {
-            ...ekzistues,
-            emri: r.emri,
-            kategoria: r.kategoria as Kategoria,
-            distanca: r.distanca ?? "",
-            orari: r.orari ?? "",
-          };
-        }
-
-        return {
-          id: String(r.id),
-          emri: r.emri,
-          kategoria: r.kategoria as Kategoria,
-          ikona: "storefront-outline" as IkonaEmri,
-          distanca: r.distanca ?? "",
-          orari: r.orari ?? "",
-          radha: 0,
-          sherbimet: [],
-          oret: [],
-          zena: [],
-        };
-      });
-
-      setListaBizneseve(teDhena);
-      setNgarkohet(false);
-    }
-
-    merrBizneset();
-  }, []);
-
-  const lista = listaBizneseve.filter(
-    (b) =>
-      (kategoria === "Të gjitha" || b.kategoria === kategoria) &&
-      b.emri.toLowerCase().includes(kerkimi.trim().toLowerCase())
-  );
+  const insets = useSafeAreaInsets();
+  const lart = Math.max(insets.top, StatusBar.currentHeight ?? 0);
 
   return (
-    <SafeAreaView style={styles.container} edges={["top"]}>
-      <View style={styles.krye}>
-        <View style={{ gap: 4 }}>
-          <Text style={styles.pershendetje}>Mirëdita</Text>
-          <Text style={styles.titulli}>Gjej terminin tënd</Text>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={styles.permbajtja}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.hero}>
+        <Image source={fotot.thonjNgjyra} style={StyleSheet.absoluteFill} contentFit="cover" />
+        <Mjegulla lartesia={250} />
+
+        <View style={[styles.heroLart, { top: lart + 8 }]}>
+          <View style={styles.radha}>
+            <Text style={styles.radhaTekst}>
+              {radhaTani.persona} persona në radhë · ~{radhaTani.minuta} min
+            </Text>
+          </View>
+          <Pressable style={styles.zilja} accessibilityRole="button" accessibilityLabel="Njoftimet">
+            <Ionicons name="notifications-outline" size={22} color={ngjyrat.teksti} />
+          </Pressable>
         </View>
 
-        <Pressable style={styles.zilja} accessibilityLabel="Njoftimet">
-          <Ionicons
-            name="notifications-outline"
-            size={22}
-            color={ngjyrat.teksti}
-          />
-        </Pressable>
+        <View style={styles.heroPoshte}>
+          <Text style={styles.etiketa}>{salloni.emri.toUpperCase()}</Text>
+          <Text style={styles.titulli}>Thonj, flokë dhe qerpikë të përsosur</Text>
+          <Pressable
+            style={styles.butoni}
+            onPress={() => router.push("/sherbimet")}
+            accessibilityRole="button"
+          >
+            <Text style={styles.butoniTekst}>Rezervo tani</Text>
+          </Pressable>
+        </View>
       </View>
 
-      <View style={styles.kerkimi}>
-        <Ionicons name="search-outline" size={20} color={ngjyrat.gri} />
-        <TextInput
-          style={styles.input}
-          placeholder="Kërko biznes ose shërbim"
-          placeholderTextColor={ngjyrat.gri}
-          value={kerkimi}
-          onChangeText={setKerkimi}
-          accessibilityLabel="Kërko biznes ose shërbim"
-        />
-      </View>
-
-      <View style={styles.chips}>
+      <Text style={[styles.seksioni, styles.anash]}>Shërbimet</Text>
+      <View style={[styles.pllakat, styles.anash]}>
         {kategorite.map((k) => (
           <Pressable
-            key={k}
-            style={[
-              styles.chip,
-              kategoria === k && styles.chipAktiv,
-            ]}
-            onPress={() => setKategoria(k)}
+            key={k.id}
+            style={styles.pllaka}
+            onPress={() => router.push({ pathname: "/sherbimet", params: { kategoria: k.id } })}
+            accessibilityRole="button"
+            accessibilityLabel={k.emri}
           >
-            <Text
-              style={[
-                styles.chipTekst,
-                kategoria === k && styles.chipTekstAktiv,
-              ]}
-            >
-              {k}
-            </Text>
+            <Image source={k.foto} style={styles.pllakaFoto} contentFit="cover" contentPosition="top center" />
+            <Text style={styles.pllakaEmri}>{k.emri}</Text>
           </Pressable>
         ))}
       </View>
 
-      <Text style={styles.seksioni}>Afër teje</Text>
+      <View style={[styles.seksioniRresht, styles.anash]}>
+        <Text style={styles.seksioni}>Punët tona</Text>
+        <Pressable
+          style={styles.lidhja}
+          onPress={() => router.push("/galeria")}
+          accessibilityRole="button"
+        >
+          <Text style={styles.lidhjaTekst}>Shih të gjitha</Text>
+        </Pressable>
+      </View>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.fotoRresht}
+      >
+        {galeria.slice(0, 6).map((f) => (
+          <Pressable
+            key={f.id}
+            onPress={() => router.push("/galeria")}
+            accessibilityRole="imagebutton"
+            accessibilityLabel={f.pershkrimi}
+          >
+            <Image source={f.foto} style={styles.fotoPune} contentFit="cover" contentPosition="top center" />
+          </Pressable>
+        ))}
+      </ScrollView>
 
-      {ngarkohet ? (
-        <Text style={styles.bosh}>Duke i marrë bizneset...</Text>
-      ) : gabim ? (
-        <Text style={styles.bosh}>Gabim: {gabim}</Text>
-      ) : (
-        <FlatList
-          data={lista}
-          keyExtractor={(b) => b.id}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          ListEmptyComponent={
-            <Text style={styles.bosh}>Nuk u gjet asnjë biznes.</Text>
-          }
-          renderItem={({ item }) => (
-            <BiznesKarte
-              biznes={item}
-              onPress={() =>
-                router.push({
-                  pathname: "/biznes/[id]",
-                  params: { id: item.id },
-                })
-              }
-            />
-          )}
-        />
-      )}
-    </SafeAreaView>
+      <Pressable
+        style={[styles.oferta, styles.anash]}
+        onPress={() => router.push("/ofertat")}
+        accessibilityRole="button"
+      >
+        <View style={styles.ofertaIkona}>
+          <Ionicons name="pricetag-outline" size={22} color={ngjyrat.kryesoreEErret} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={styles.ofertaTitulli}>Ofertat e muajit</Text>
+          <Text style={styles.ofertaTekst}>Deri −20% për shërbimet e thonjve</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={20} color={ngjyrat.gri} />
+      </Pressable>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: ngjyrat.sfondi,
-    paddingHorizontal: 20,
+  container: { flex: 1, backgroundColor: ngjyrat.sfondi },
+  permbajtja: { paddingBottom: 32 },
+  anash: { marginHorizontal: 24 },
+  hero: {
+    height: 340,
+    overflow: "hidden",
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
+    backgroundColor: ngjyrat.fotoBosh,
   },
-  krye: {
+  heroLart: {
+    position: "absolute",
+    left: 24,
+    right: 24,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginTop: 12,
-    marginBottom: 18,
   },
-  pershendetje: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: ngjyrat.gri,
+  radha: {
+    height: 32,
+    paddingHorizontal: 14,
+    borderRadius: 16,
+    backgroundColor: ngjyrat.bardhe,
+    justifyContent: "center",
   },
-  titulli: {
-    fontSize: 26,
-    fontWeight: "800",
-    color: ngjyrat.teksti,
-  },
+  radhaTekst: { fontSize: 12, fontWeight: "700", color: ngjyrat.kryesoreEErret },
   zilja: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    borderWidth: 1,
-    borderColor: ngjyrat.kufiri,
     backgroundColor: ngjyrat.bardhe,
     alignItems: "center",
     justifyContent: "center",
   },
-  kerkimi: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-    height: 52,
-    paddingHorizontal: 16,
-    backgroundColor: ngjyrat.bardhe,
-    borderWidth: 1,
-    borderColor: ngjyrat.kufiri,
-    borderRadius: 16,
-    marginBottom: 16,
-  },
-  input: {
-    flex: 1,
-    fontSize: 15,
-    fontWeight: "500",
-    color: ngjyrat.teksti,
-  },
-  chips: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-    marginBottom: 20,
-  },
-  chip: {
-    minHeight: 44,
-    paddingHorizontal: 18,
-    borderRadius: 22,
-    borderWidth: 1,
-    borderColor: ngjyrat.kufiri,
-    backgroundColor: ngjyrat.bardhe,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  chipAktiv: {
-    backgroundColor: ngjyrat.kryesore,
-    borderColor: ngjyrat.kryesore,
-  },
-  chipTekst: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: ngjyrat.teksti,
-  },
-  chipTekstAktiv: {
+  heroPoshte: { position: "absolute", left: 24, right: 24, bottom: 24, gap: 6 },
+  etiketa: { fontSize: 12, fontWeight: "700", letterSpacing: 1.2, color: ngjyrat.tekstiNeNaten },
+  titulli: {
+    fontFamily: serif,
+    fontSize: 32,
+    lineHeight: 36,
     color: ngjyrat.bardhe,
-    fontWeight: "700",
+    marginBottom: 8,
   },
-  seksioni: {
-    fontSize: 18,
-    fontWeight: "800",
-    color: ngjyrat.teksti,
-    marginBottom: 12,
+  butoni: {
+    minHeight: 52,
+    borderRadius: 16,
+    backgroundColor: ngjyrat.kryesore,
+    alignItems: "center",
+    justifyContent: "center",
   },
-  bosh: {
-    fontSize: 15,
-    color: ngjyrat.gri,
-    textAlign: "center",
+  butoniTekst: { color: ngjyrat.bardhe, fontSize: 16, fontWeight: "700" },
+  seksioni: { fontFamily: serif, fontSize: 22, lineHeight: 28, color: ngjyrat.teksti },
+  seksioniRresht: {
     marginTop: 24,
+    marginBottom: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
+  lidhja: { minHeight: 44, justifyContent: "center" },
+  lidhjaTekst: { fontSize: 14, fontWeight: "700", color: ngjyrat.kryesoreEErret },
+  pllakat: { marginTop: 12, flexDirection: "row", justifyContent: "space-between" },
+  pllaka: { width: 102, alignItems: "center", gap: 8 },
+  pllakaFoto: { width: 102, height: 102, borderRadius: 24, backgroundColor: ngjyrat.fotoBosh },
+  pllakaEmri: { fontSize: 14, fontWeight: "700", color: ngjyrat.teksti, textAlign: "center" },
+  fotoRresht: { paddingHorizontal: 24, gap: 12 },
+  fotoPune: { width: 130, height: 150, borderRadius: 20, backgroundColor: ngjyrat.fotoBosh },
+  oferta: {
+    marginTop: 24,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    padding: 14,
+    backgroundColor: ngjyrat.bardhe,
+    borderWidth: 1,
+    borderColor: ngjyrat.kufiri,
+    borderRadius: 20,
+  },
+  ofertaIkona: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: ngjyrat.kryesoreEZbehte,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  ofertaTitulli: { fontSize: 16, fontWeight: "700", color: ngjyrat.teksti },
+  ofertaTekst: { fontSize: 13, color: ngjyrat.gri },
 });

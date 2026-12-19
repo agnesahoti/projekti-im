@@ -1,8 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { ngjyrat } from "../../constants/ngjyrat";
+import { useRoli } from "../../lib/roli";
 
 export default function TabsLayout() {
+  const { eshteAdmin } = useRoli();
   return (
     <Tabs
       screenOptions={{
@@ -32,9 +34,20 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="profili"
+        options={{
+          title: "Profili",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="person-outline" size={size} color={color as string} />
+          ),
+        }}
+      />
+      {/* Pamja e pronarit shfaqet vetëm për adminët. */}
+      <Tabs.Screen
         name="pronari"
         options={{
           title: "Pronari",
+          href: eshteAdmin ? undefined : null,
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="storefront-outline" size={size} color={color as string} />
           ),
