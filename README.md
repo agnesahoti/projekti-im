@@ -1,66 +1,54 @@
-# 📅 Rezervo Online
+# 💅 Salon Bukurie
 
-### 📲 Rezervo termin. Shmang pritjen. Menaxho kohën më mirë.
+### 📲 Rezervo thonj, prerje flokësh ose qerpikë nga telefoni. Pa telefonata, pa pritje të panevojshme.
 
-**Rezervo Online** është një aplikacion mobil për rezervimin e termineve dhe menaxhimin e radhëve virtuale te bizneset e vogla, si berberët, mjekët privatë dhe sallonet e bukurisë.
+Ky projekt është një aplikacion mobil për **Android**, i ndërtuar me React Native dhe Expo, për një sallon bukurie që ofron **thonj, prerje flokësh dhe qerpikë**. Klienti zgjedh shërbimin, specialisten, ditën dhe orën, dhe pronarët e sallonit i shohin terminet e të gjithë klientëve në një ekran të vetëm.
 
-Klientët mund të gjejnë biznese, të zgjedhin shërbimin, ditën dhe orën e dëshiruar, si dhe të shohin statusin e rezervimit dhe radhën e tyre. Ndërsa pronarët mund t'i menaxhojnë terminet e ditës nga një ekran i vetëm.
+🎯 **Qëllimi:** një aplikacion i vërtetë me potencial për publikim në Google Play Store.
 
-🎯 **Qëllimi i projektit:** Zhvillimi i një aplikacioni Android me potencial për publikim në Google Play Store.
 
 ---
 
 ## 💡 Problemi që zgjidhim
 
-Shumë biznese të vogla ende i menaxhojnë terminet përmes fletoreve ose telefonatave. Si rezultat, klientët shpesh presin në lokal pa e ditur se sa do të zgjasë pritja.
+Shumë salone bukurie i menaxhojnë terminet me telefonata, mesazhe ose fletore. Klientët nuk dinë cilat orë janë të lira, dhe pronarët humbasin kohë duke i organizuar terminet me dorë.
 
-**Rezervo Online** synon ta bëjë këtë proces më të thjeshtë dhe më efikas duke mundësuar:
+Aplikacioni e zgjidh këtë duke mundësuar:
 
 - 📱 Rezervimin e termineve direkt nga telefoni.
-- ⏳ Informimin për numrin e personave para klientit.
-- 🔔 Kujtesa për terminet e rezervuara, si funksion i planifikuar.
-- 🗓️ Organizimin dhe menaxhimin më të lehtë të termineve për pronarët.
+- 👩‍🎨 Zgjedhjen e specialistes sipas shërbimit.
+- ⏳ Shfaqjen e radhës në sallon.
+- 🗓️ Menaxhimin e thjeshtë të termineve për pronarët.
 
-## ✨ Funksionalitetet aktuale
+## ✨ Funksionalitetet
 
-Projekti është aktualisht një **prototip funksional me të dhëna shembull**, pa server ose bazë të dhënash të lidhur.
+### 👤 Për klientin
 
-### 🏠 1. Kryefaqja
+- 🔐 **Krijimi i llogarisë dhe hyrja** me email dhe fjalëkalim.
+- 🏠 **Kryefaqja** me fotot e sallonit, radhën aktuale, tri shërbimet kryesore dhe punët e fundit.
+- 💇 **Shërbimet** të ndara në Thonj, Prerje flokësh dhe Qerpikë, me kohëzgjatje dhe çmim.
+- 👩‍🎨 **Zgjedhja e specialistes:** për thonj klienti zgjedh Ertën ose Alisën, ndërsa për prerje flokësh dhe qerpikë shërben vetëm Shpresa.
+- 🕐 **Dita dhe ora:** orët e zëna nuk mund të zgjidhen.
+- 📅 **Terminet e mia** me mundësi anulimi.
+- 🕘 **Historiku i vizitave** me numrin e vizitave dhe shumën e shpenzuar.
+- 🖼️ **Galeria** me punë të sallonit, me filtra sipas kategorisë.
+- 🏷️ **Ofertat e muajit.**
+- ⭐ **Karta e besnikërisë** që numëron vizitat.
 
-- Lista e bizneseve.
-- 🔍 Kërkimi sipas emrit të biznesit.
-- 🏷️ Filtrimi sipas kategorisë: Berber, Mjek dhe Salon.
+### 🛠️ Për pronarin (admin)
 
-### 📆 2. Rezervimi i terminit
+- 📋 Skeda **Pronari** shfaqet vetëm për adminët.
+- 👀 Shihen terminet e të gjithë klientëve, me email-in e klientit, shërbimin, specialisten dhe çmimin.
+- 🔔 Kur një klient rezervon, admini merr njoftim brenda aplikacionit në kohë reale (Supabase Realtime).
+- 🗑️ Admini mund t'i anulojë terminet.
 
-- Zgjedhja e shërbimit.
-- Përzgjedhja e ditës dhe orës.
-- 🚫 Orët e zëna nuk mund të zgjidhen.
+## 🔐 Siguria dhe rolet
 
-### 🎫 3. Termini im
-
-- Konfirmimi i rezervimit.
-- 🔢 Numri i personave para klientit.
-- ⏱️ Koha e parashikuar e pritjes.
-- ❌ Anulimi i terminit me konfirmim.
-
-### 💼 4. Paneli i pronarit
-
-- 📋 Shfaqja e termineve të ditës.
-- 🔄 Menaxhimi i statuseve: **Pret, Në karrige, Përfundoi**.
-- 📣 Butoni “Thirr klientin tjetër”.
-
-## 🚧 Funksionalitetet që planifikohen
-
-Disa funksione ende nuk janë implementuar dhe do të zhvillohen në fazat e ardhshme:
-
-- 🗄️ Integrimi me një server dhe bazë të dhënash.
-- 🔐 Krijimi i llogarive dhe hyrja për klientët e pronarët.
-- ⚡ Përditësimi në kohë reale i radhës virtuale.
-- 🔔 Njoftimet push dhe kujtesat automatike.
-- 💳 Pagesat online.
-- ⭐ Vlerësimet dhe komentet për bizneset.
-- 📍 Harta dhe lokacionet e bizneseve.
+- Hyrja bëhet me **Supabase Auth**.
+- Çdo përdorues sheh vetëm terminet e veta. Kjo garantohet nga **Row Level Security (RLS)** në bazën e të dhënave, jo vetëm nga aplikacioni.
+- Roli ruhet në tabelën `profilet`: `klient` ose `admin`. Çdo llogari e re është **klient**. Admini caktohet vetëm me dorë nga Supabase, dhe asnjë përdorues nuk e ndryshon rolin nga aplikacioni.
+- Aplikacioni përdor vetëm çelësin publik (`publishable` / `anon`). Çelësi sekret (`service_role`) **nuk** vihet kurrë në aplikacion, në `.env` ose në GitHub.
+- Skedari `.env` nuk ngarkohet në GitHub (e mbron `.gitignore`).
 
 ## 🛠️ Teknologjitë e përdorura
 
@@ -68,149 +56,82 @@ Disa funksione ende nuk janë implementuar dhe do të zhvillohen në fazat e ard
 |---|---|
 | ⚛️ React Native | Zhvillimi i aplikacionit mobil |
 | 🚀 Expo SDK 58 | Zhvillimi dhe testimi i aplikacionit |
-| 📘 TypeScript | Shkrimi i kodit me tipe të përcaktuara |
+| 📘 TypeScript | Kod me tipe të përcaktuara |
 | 🧭 Expo Router | Navigimi ndërmjet ekraneve |
-| 🔄 React Context | Menaxhimi i gjendjes së përbashkët të rezervimeve |
+| 🗄️ Supabase (Postgres) | Baza e të dhënave dhe rregullat RLS |
+| 🔑 Supabase Auth | Llogaritë dhe hyrja |
+| ⚡ Supabase Realtime | Njoftimi live për adminin |
+| 🖼️ expo-image | Shfaqja e fotove |
 | 🎨 `@expo/vector-icons` | Ikonat e ndërfaqes |
-
-## 🚀 Si ta instalosh dhe ta ekzekutosh
-
-### Kërkesat paraprake
-
-- [Node.js](https://nodejs.org/) — rekomandohet versioni LTS.
-- [Expo Go](https://expo.dev/go) — për testimin e aplikacionit në telefon.
-- Git — për klonimin e projektit.
-- Një kompjuter dhe telefon me lidhje interneti.
-
-### Hapat e instalimit
-
-**1. Klonoje projektin**
-
-```bash
-git clone <linku-i-repozitorit>
-```
-
-**2. Hyr në dosjen e projektit**
-
-```bash
-cd <emri-i-dosjes>
-```
-
-**3. Instalo varësitë**
-
-```bash
-npm install
-```
-
-**4. Nise aplikacionin**
-
-```bash
-npx expo start
-```
-
-**5. Hape në telefon 📲**
-
-Skano kodin QR me Expo Go në Android. Nëse lidhja lokale nuk funksionon, provo:
-
-```bash
-npx expo start --tunnel
-```
-
-> ℹ️ Sigurohu që versioni i Expo Go të jetë i përputhshëm me versionin e Expo SDK që përdor projekti.
 
 ## 📂 Struktura e projektit
 
 ```text
 app/
-├── _layout.tsx
-├── (tabs)/
-│   ├── _layout.tsx
-│   ├── index.tsx
-│   ├── terminet.tsx
-│   └── pronari.tsx
-└── biznes/
-    └── [id].tsx
+├── _layout.tsx          # navigimi kryesor dhe mbrojtja sipas hyrjes
+├── login.tsx            # hyrja dhe krijimi i llogarisë
+├── sherbimet.tsx        # zgjedhja e shërbimit
+├── specialisti.tsx      # zgjedhja e specialistes
+├── orari.tsx            # dita, ora dhe konfirmimi i rezervimit
+├── galeria.tsx          # galeria e punëve
+├── ofertat.tsx          # ofertat e muajit
+├── historiku.tsx        # historiku i vizitave
+└── (tabs)/
+    ├── _layout.tsx      # menuja poshtë (Pronari vetëm për adminët)
+    ├── index.tsx        # kryefaqja
+    ├── terminet.tsx     # terminet e mia
+    ├── profili.tsx      # profili dhe karta e besnikërisë
+    └── pronari.tsx      # pamja e pronarit (admin)
 
 components/
-└── BiznesKarte.tsx
+├── KthehuButon.tsx      # butoni "mbrapa"
+├── Mjegulla.tsx         # hija mbi foto për tekstin
+└── ShiriPoshte.tsx      # shiriti poshtë me butonin kryesor
 
 constants/
-└── ngjyrat.ts
-
-context/
-└── TerminiContext.tsx
+├── ngjyrat.ts           # paleta e ngjyrave
+└── shkronjat.ts         # shkronjat e titujve
 
 data/
-└── bizneset.ts
+├── fotot.ts             # lidhja me fotot
+└── salloni.ts           # shërbimet, çmimet, specialistet, ofertat
 
-utils/
-└── data.ts
+lib/
+├── supabase.ts          # lidhja me Supabase
+├── rezervo.ts           # ruajtja e rezervimit
+└── roli.ts              # leximi i rolit (klient ose admin)
+
+utils/data.ts            # funksione ndihmëse për datat
+assets/images/salloni/   # fotot e sallonit
 ```
 
-📌 **Përshkrimi i dosjeve kryesore:**
+📌 **Ku ndryshohen gjërat e zakonshme:**
 
-- `app/` — ekranet dhe navigimi i aplikacionit.
-- `components/` — komponentët e ripërdorshëm të ndërfaqes.
-- `constants/` — ngjyrat dhe konfigurimet e përbashkëta.
-- `context/` — gjendja e përbashkët e rezervimeve.
-- `data/` — të dhënat shembull të bizneseve.
-- `utils/` — funksionet ndihmëse për datat dhe oraret.
+- Emri i sallonit, çmimet, shërbimet, specialistet dhe ofertat: `data/salloni.ts`
+- Fotot: `assets/images/salloni/` (me të njëjtat emra) ose `data/fotot.ts`
+- Ngjyrat: `constants/ngjyrat.ts`
+- Emri i aplikacionit në telefon: `app.json` (fusha `name`)
 
 ## 📑 Dokumentet e projektit
 
-Dokumentet e mëposhtme përmbajnë informacione shtesë rreth projektit:
-
-- 👥 [EKIPI.md](EKIPI.md) — anëtarët e ekipit dhe përdoruesi i parë.
-- 💬 [BISEDAT.md](BISEDAT.md) — bisedat me persona që përballen me problemin.
-- 🗺️ [HARTA.md](HARTA.md) — rrjedha e aplikacionit dhe kufijtë e versionit fillestar (MVP).
-- 🎤 [PITCH.md](PITCH.md) — prezantimi njëminutësh i projektit.
+- 👥 [EKIPI.md](EKIPI.md): anëtarët e ekipit dhe përdoruesi i parë.
+- 💬 [BISEDAT.md](BISEDAT.md): bisedat me persona që përballen me problemin.
+- 🗺️ [HARTA.md](HARTA.md): rrjedha e aplikacionit dhe kufijtë e versionit fillestar.
+- 🎤 [PITCH.md](PITCH.md): prezantimi njëminutësh i projektit.
 
 ## 🛣️ Plani i zhvillimit
 
 | Faza | Përshkrimi |
 |---|---|
-| ✅ 1 | Krijimi i prototipit me të dhëna shembull |
-| 🔜 2 | Integrimi me Supabase ose Firebase |
-| 🔜 3 | Krijimi i llogarive për klientët dhe pronarët |
-| 🔜 4 | Implementimi i radhës në kohë reale dhe njoftimeve |
-| 🔜 5 | Testimi me të paktën dy biznese reale |
-| 🎯 6 | Përgatitja dhe publikimi në Google Play Store |
+| ✅ 1 | Prototipi me të dhëna shembull |
+| ✅ 2 | Integrimi me Supabase (baza e të dhënave) |
+| ✅ 3 | Llogaritë, hyrja dhe siguria me RLS |
+| ✅ 4 | Aplikacioni për sallon bukurie, rolet klient/admin, njoftimi live |
+| 🔜 5 | Orët e zëna sipas specialistes (pa rezervim të dyfishtë) |
+| 🔜 6 | Njoftime push dhe kujtesa para terminit |
+| 🔜 7 | Fotot e vërteta, emri përfundimtar dhe ikona |
+| 🎯 8 | Ndërtimi i APK-së dhe publikimi në Google Play Store |
 
 ## 📸 Pamje nga aplikacioni
 
-Pamjet e ekranit do të shtohen këtu për të paraqitur ndërfaqen dhe funksionalitetet e aplikacionit.
-
-
-### 🏠 1. Kryefaqja
-Pamja kryesore ku përdoruesit mund të kërkojnë biznese dhe të zgjedhin kategorinë e dëshiruar.
-
-![Kryefaqja e Rezervo Online](docs/01-Kryefaqja.jpg)
-
-### 📅 2. Terminet
-Pamja ku përdoruesit mund të shohin terminet dhe rezervimet e tyre.
-
-![Terminet e Rezervo Online](docs/02-Terminet.jpg)
-
-### 💼 3. Paneli i pronarit
-Pamja ku pronari mund të menaxhojë terminet dhe statusin e klientëve.
-
-![Paneli i pronarit i Rezervo Online](docs/03-Pronari.jpg)
-
----
-
-
-## 👥 Ekipi i projektit
-
-- **Anëtar-ja:** [Agnesa Hoti](https://github.com/agnesahoti/projekti-im)
-
-
-## 🎓 Informacion rreth projektit
-
-- **Lënda:** Zhvillimi i Aplikacioneve Mobile
-- **Lloji:** Aplikacion mobil Android
-- **Emri i projektit:** Rezervo Online
-- **Statusi:** Prototip funksional në zhvillim
-
----
-
-⭐ **Rezervo Online — më pak pritje, më shumë kohë për gjërat që kanë rëndësi!**
+Pamjet e reja të ekranit do të shtohen këtu.
