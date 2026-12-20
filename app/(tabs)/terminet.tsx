@@ -5,7 +5,8 @@ import { Alert, FlatList, Pressable, StyleSheet, Text, View } from "react-native
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ngjyrat } from "../../constants/ngjyrat";
 import { serif } from "../../constants/shkronjat";
-import { radhaTani } from "../../data/salloni";
+import { radhaTani, salloni } from "../../data/salloni";
+import { rifreskoKujtesat } from "../../lib/kujtesa";
 import { supabase } from "../../lib/supabase";
 
 type Termin = {
@@ -33,6 +34,7 @@ export default function Terminet() {
     else {
       setGabim(null);
       setTerminet((data ?? []) as Termin[]);
+      rifreskoKujtesat();
     }
   }, []);
 
@@ -70,7 +72,7 @@ export default function Terminet() {
           <View style={styles.bosh}>
             <Ionicons name="calendar-outline" size={48} color={ngjyrat.gri} />
             <Text style={styles.boshTitulli}>Nuk ke asnjë termin</Text>
-            <Pressable style={styles.butoni} onPress={() => router.push("/sherbimet" as never)}>
+            <Pressable style={styles.butoni} onPress={() => router.push("/sherbimet")}>
               <Text style={styles.butoniTekst}>Rezervo tani</Text>
             </Pressable>
           </View>
@@ -88,7 +90,7 @@ export default function Terminet() {
               </Text>
               {item.specialisti ? <Text style={styles.info}>Me {item.specialisti}</Text> : null}
               <Text style={styles.info}>
-                {item.biznes_emri}
+                {salloni.emri}
                 {item.cmimi ? ` · ${item.cmimi}` : ""}
               </Text>
               <Pressable style={styles.anulo} onPress={() => anulo(item.id)}>

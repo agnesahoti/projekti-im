@@ -1,10 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
-import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { Alert, Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ngjyrat } from "../../constants/ngjyrat";
 import { serif } from "../../constants/shkronjat";
+import { fshiKujtesat, kerkoLejen, kujteseAktive, njoftimProve, rifreskoKujtesat, ruajKujtesen } from "../../lib/kujtesa";
 import { supabase } from "../../lib/supabase";
 
 const QENDRA_PER_FALAS = 5;
@@ -14,6 +15,21 @@ export default function Profili() {
   const [email, setEmail] = useState("");
   const [numri, setNumri] = useState(0);
   const [kujtese, setKujtese] = useState(true);
+
+  useEffect(() => {
+    kujteseAktive().then(setKujtese);
+  }, []);
+
+  const ndryshoKujtesen = async (aktive: boolean) => {
+    if (aktive && !(await kerkoLejen())) {
+      Alert.alert("Njoftimet janë të bllokuara", "Lejo njoftimet për aplikacionin te Cilësimet e telefonit.");
+      return;
+    }
+    setKujtese(aktive);
+    await ruajKujtesen(aktive);
+    await rifreskoKujtesat();
+    if (aktive) njoftimProve();
+  };
 
   useFocusEffect(
     useCallback(() => {
@@ -63,14 +79,17 @@ export default function Profili() {
           <Text style={styles.rreshtTekst}>Kujtesë para terminit</Text>
           <Switch
             value={kujtese}
-            onValueChange={setKujtese}
+            onValueChange={ndryshoKujtesen}
             trackColor={{ true: ngjyrat.kryesore, false: ngjyrat.kufiriIErret }}
             thumbColor={ngjyrat.bardhe}
           />
         </View>
       </View>
 
-      <Pressable style={styles.dalja} onPress={() => supabase.auth.signOut()} accessibilityRole="button">
+      <Pressable style={styles.dalja} onPress={async () => {
+          await fshiKujtesat();
+          await supabase.auth.signOut();
+        }} accessibilityRole="button">
         <Text style={styles.daljaTekst}>Dil nga llogaria</Text>
       </Pressable>
     </SafeAreaView>

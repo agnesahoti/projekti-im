@@ -1,13 +1,14 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import KthehuButon from "../components/KthehuButon";
 import ShiriPoshte from "../components/ShiriPoshte";
 import { ngjyrat } from "../constants/ngjyrat";
 import { serif } from "../constants/shkronjat";
-import { cmimiTekst, gjejSherbimin, oret, oretEZena, specialistet } from "../data/salloni";
+import { cmimiTekst, gjejSherbimin, oret, specialistet } from "../data/salloni";
 import { ruajTerminin } from "../lib/rezervo";
+import { supabase } from "../lib/supabase";
 import { gjejDitet, muajiTekst } from "../utils/data";
 
 const ditet = gjejDitet(4);
@@ -21,6 +22,31 @@ export default function Orari() {
   const [dita, setDita] = useState(0);
   const [ora, setOra] = useState<string | null>(null);
   const [ruan, setRuan] = useState(false);
+  const [oretEZena, setOretEZena] = useState<string[]>([]);
+
+  const ngarkoOret = useCallback(async () => {
+    if (!sp) return;
+    const { data, error } = await supabase.rpc("oret_e_zena", {
+      p_data: ditet[dita].etiketa,
+      p_specialisti: sp.emri,
+    });
+    if (!error && Array.isArray(data)) {
+      setOretEZena(data.map((r: { ora: string }) => r.ora));
+    }
+  }, [dita, sp]);
+
+  useEffect(() => {
+    setOretEZena([]);
+    ngarkoOret();
+  }, [ngarkoOret]);
+
+  // Ora ka kaluar? (vetëm për sot)
+  const kaluar = (o: string) => {
+    if (dita !== 0) return false;
+    const [h, m] = o.split(":").map(Number);
+    const tani = new Date();
+    return h * 60 + m <= tani.getHours() * 60 + tani.getMinutes();
+  };
 
   const rezervo = async () => {
     if (!s || !sp || !ora) return;
@@ -33,8 +59,11 @@ export default function Orari() {
       specialisti: sp.emri,
     });
     setRuan(false);
-    if (gabim) Alert.alert("Rezervimi dështoi", gabim);
-    else router.replace("/terminet");
+    if (gabim) {
+      Alert.alert("Rezervimi dështoi", gabim);
+      setOra(null);
+      ngarkoOret();
+    } else router.replace("/terminet");
   };
 
   return (
@@ -65,7 +94,7 @@ export default function Orari() {
 
         <View style={styles.oret}>
           {oret.map((o) => {
-            const zene = oretEZena.includes(o);
+            const zene = oretEZena.includes(o) || kaluar(o);
             const ze = ora === o;
             return (
               <Pressable

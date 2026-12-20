@@ -5,7 +5,7 @@ import { fotot } from "./fotot";
 // Ndryshoji këtu dhe aplikacioni përditësohet kudo.
 
 export const salloni = {
-  emri: "Salon Elira",
+  emri: "Salon Bukurie",
   orari: "09:00 – 19:00",
   biznesId: 3, // id e sallonit në tabelën bizneset të Supabase
 };
@@ -83,8 +83,8 @@ export const specialistet: Specialist[] = [
   { id: "shpresa", emri: "Shpresa", roli: "Prerje flokësh dhe qerpikë", kategorite: ["floke", "qerpike"], terminiPare: "Sot · 12:30" },
 ];
 
+// Orët e punës. Orët e zëna vijnë nga Supabase (funksioni oret_e_zena).
 export const oret = ["10:00", "10:30", "11:00", "11:30", "12:00", "13:00", "14:00", "15:00", "16:00"];
-export const oretEZena = ["10:30", "12:00", "15:00"];
 
 export type FotoGalerie = {
   id: string;

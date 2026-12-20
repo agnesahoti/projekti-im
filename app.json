@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "projekti-im",
+    "name": "Salon Bukurie",
     "slug": "projekti-im",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -25,6 +25,7 @@
     },
     "plugins": [
       "expo-router",
+      "expo-notifications",
       [
         "expo-splash-screen",
         {
