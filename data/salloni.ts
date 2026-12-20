@@ -7,6 +7,10 @@ import { fotot } from "./fotot";
 export const salloni = {
   emri: "Salon Bukurie",
   orari: "09:00 – 19:00",
+  vendi: "Skenderaj",
+  adresa: "Rruga 18 Qershori, përballë Gjykatës",
+  // Lidhja e saktë nga Google Maps (Share → Copy link).
+  harta: "https://maps.app.goo.gl/p6GpNunp58FsJC7g6",
   biznesId: 3, // id e sallonit në tabelën bizneset të Supabase
 };
 
@@ -76,15 +80,14 @@ export type Specialist = {
   foto?: ImageSource; // shtoje portretin e vërtetë kur ta kesh
 };
 
-// Thonj: Erta ose Alisa. Prerje flokësh dhe qerpikë: vetëm Shpresa.
 export const specialistet: Specialist[] = [
   { id: "erta", emri: "Erta", roli: "Thonj", kategorite: ["thonj"], terminiPare: "Sot · 11:00" },
   { id: "alisa", emri: "Alisa", roli: "Thonj", kategorite: ["thonj"], terminiPare: "Sot · 13:00" },
   { id: "shpresa", emri: "Shpresa", roli: "Prerje flokësh dhe qerpikë", kategorite: ["floke", "qerpike"], terminiPare: "Sot · 12:30" },
 ];
 
-// Orët e punës. Orët e zëna vijnë nga Supabase (funksioni oret_e_zena).
 export const oret = ["10:00", "10:30", "11:00", "11:30", "12:00", "13:00", "14:00", "15:00", "16:00"];
+export const oretEZena = ["10:30", "12:00", "15:00"];
 
 export type FotoGalerie = {
   id: string;

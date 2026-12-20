@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
+import { Linking, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Mjegulla from "../../components/Mjegulla";
 import { ngjyrat } from "../../constants/ngjyrat";
@@ -104,6 +104,24 @@ export default function Kryefaqja() {
           <Text style={styles.ofertaTekst}>Deri −20% për shërbimet e thonjve</Text>
         </View>
         <Ionicons name="chevron-forward" size={20} color={ngjyrat.gri} />
+      </Pressable>
+
+      <Pressable
+        style={[styles.oferta, styles.anash]}
+        onPress={() => Linking.openURL(salloni.harta)}
+        accessibilityRole="link"
+      >
+        <View style={styles.ofertaIkona}>
+          <Ionicons name="location-outline" size={22} color={ngjyrat.kryesoreEErret} />
+        </View>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={styles.ofertaTitulli}>Ku gjendemi</Text>
+          <Text style={styles.ofertaTekst}>
+            {salloni.adresa}, {salloni.vendi}
+          </Text>
+          <Text style={styles.ofertaTekst}>Çdo ditë {salloni.orari}</Text>
+        </View>
+        <Ionicons name="navigate-outline" size={20} color={ngjyrat.kryesoreEErret} />
       </Pressable>
     </ScrollView>
   );
