@@ -63,3 +63,13 @@ export function dataETerminit(data: string, ora: string): Date | null {
   }
   return d;
 }
+
+// "Mar 22 dhj" për një datë (formati që ruhet te terminet).
+export function etiketaEDates(d: Date): string {
+  return `${ditet[d.getDay()]} ${d.getDate()} ${muajt[d.getMonth()].slice(0, 3)}`;
+}
+
+export function emriIMuajit(d: Date): string {
+  const m = muajt[d.getMonth()];
+  return `${m.charAt(0).toUpperCase()}${m.slice(1)} ${d.getFullYear()}`;
+}
