@@ -7,12 +7,14 @@ import Mjegulla from "../../components/Mjegulla";
 import { ngjyrat } from "../../constants/ngjyrat";
 import { serif } from "../../constants/shkronjat";
 import { fotot } from "../../data/fotot";
-import { galeria, kategorite, radhaTani, salloni } from "../../data/salloni";
+import { kategorite, radhaTani, salloni } from "../../data/salloni";
+import { useGaleria } from "../../lib/galeria";
 
 export default function Kryefaqja() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const lart = Math.max(insets.top, StatusBar.currentHeight ?? 0);
+  const { fotot: punet } = useGaleria();
 
   return (
     <ScrollView
@@ -79,7 +81,7 @@ export default function Kryefaqja() {
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.fotoRresht}
       >
-        {galeria.slice(0, 6).map((f) => (
+        {punet.slice(0, 6).map((f) => (
           <Pressable
             key={f.id}
             onPress={() => router.push("/galeria")}
