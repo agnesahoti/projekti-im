@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as Notifications from "expo-notifications";
 import { Platform } from "react-native";
+import { dataETerminit } from "../utils/data";
 import { supabase } from "./supabase";
 
 const CELESI = "kujtesa_aktive";
@@ -16,26 +17,6 @@ Notifications.setNotificationHandler({
     shouldSetBadge: false,
   }),
 });
-
-const MUAJT = ["jan", "shk", "mar", "pri", "maj", "qer", "kor", "gus", "sht", "nën", "dhj"];
-
-// "Sht 19 dhj" + "11:00" -> Date (data e radhës që përputhet)
-function dataETerminit(data: string, ora: string): Date | null {
-  const pjeset = data.trim().split(/\s+/); // [dita, numri, muaji]
-  if (pjeset.length < 3) return null;
-  const dita = Number(pjeset[1]);
-  const muaji = MUAJT.indexOf(pjeset[2].toLowerCase());
-  const [h, m] = ora.split(":").map(Number);
-  if (!dita || muaji < 0 || Number.isNaN(h) || Number.isNaN(m)) return null;
-
-  const tani = new Date();
-  let d = new Date(tani.getFullYear(), muaji, dita, h, m, 0);
-  // Nëse del shumë në të shkuarën (p.sh. termin në janar, tani dhjetor), është viti i ardhshëm.
-  if (d.getTime() < tani.getTime() - 30 * 24 * 3600 * 1000) {
-    d = new Date(tani.getFullYear() + 1, muaji, dita, h, m, 0);
-  }
-  return d;
-}
 
 export async function kujteseAktive(): Promise<boolean> {
   try {
