@@ -10,9 +10,15 @@ import { serif } from "../constants/shkronjat";
 import { cmimiTekst, gjejSherbimin, oret, specialistet } from "../data/salloni";
 import { ruajTerminin } from "../lib/rezervo";
 import { supabase } from "../lib/supabase";
-import { gjejDitet, muajiTekst } from "../utils/data";
+import { emriIMuajit, etiketaEDates } from "../utils/data";
 
-const ditet = gjejDitet(4);
+const JAVA = ["Hën", "Mar", "Mër", "Enj", "Pre", "Sht", "Die"];
+const DITE_PARA = 60; // sa ditë përpara mund të rezervohet
+
+const fillimiIDites = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const tani0 = fillimiIDites(new Date());
+const maksimumi = new Date(tani0.getTime() + DITE_PARA * 24 * 3600 * 1000);
+const njejta = (a: Date, b: Date) => a.getTime() === b.getTime();
 
 export default function Orari() {
   const router = useRouter();
@@ -20,7 +26,8 @@ export default function Orari() {
   const s = gjejSherbimin(sherbim);
   const sp = specialistet.find((x) => x.id === specialist);
 
-  const [dita, setDita] = useState(0);
+  const [dita, setDita] = useState<Date>(tani0);
+  const [muaji, setMuaji] = useState<Date>(new Date(tani0.getFullYear(), tani0.getMonth(), 1));
   const [ora, setOra] = useState<string | null>(null);
   const [ruan, setRuan] = useState(false);
   const [oretEZena, setOretEZena] = useState<string[]>([]);
@@ -28,7 +35,7 @@ export default function Orari() {
   const ngarkoOret = useCallback(async () => {
     if (!sp) return;
     const { data, error } = await supabase.rpc("oret_e_zena", {
-      p_data: ditet[dita].etiketa,
+      p_data: etiketaEDates(dita),
       p_specialisti: sp.emri,
     });
     if (!error && Array.isArray(data)) {
@@ -43,7 +50,7 @@ export default function Orari() {
 
   // Ora ka kaluar? (vetëm për sot)
   const kaluar = (o: string) => {
-    if (dita !== 0) return false;
+    if (!njejta(dita, tani0)) return false;
     const [h, m] = o.split(":").map(Number);
     const tani = new Date();
     return h * 60 + m <= tani.getHours() * 60 + tani.getMinutes();
@@ -55,7 +62,7 @@ export default function Orari() {
     const gabim = await ruajTerminin({
       sherbimi: s.emri,
       cmimi: cmimiTekst(s.cmimi),
-      data: ditet[dita].etiketa,
+      data: etiketaEDates(dita),
       ora,
       specialisti: sp.emri,
     });
@@ -67,31 +74,83 @@ export default function Orari() {
     } else router.replace("/terminet");
   };
 
+  const dita1 = muaji.getDay();
+  const zhvendosja = (dita1 + 6) % 7; // java fillon të hënën
+  const ditetNeMuaj = new Date(muaji.getFullYear(), muaji.getMonth() + 1, 0).getDate();
+  const qelizat: (Date | null)[] = [
+    ...Array.from({ length: zhvendosja }, () => null),
+    ...Array.from({ length: ditetNeMuaj }, (_, i) => new Date(muaji.getFullYear(), muaji.getMonth(), i + 1)),
+  ];
+  const kaPara = muaji.getTime() > new Date(tani0.getFullYear(), tani0.getMonth(), 1).getTime();
+  const kaMbrapa = new Date(muaji.getFullYear(), muaji.getMonth() + 1, 1).getTime() <= maksimumi.getTime();
+
   return (
     <View style={styles.container}>
       <SafeAreaView edges={["top"]} style={styles.krye}>
         <KthehuButon />
         <Text style={styles.titulli}>Zgjidh orarin</Text>
-        <Text style={styles.nen}>{muajiTekst()}</Text>
+        <Text style={styles.nen}>Zgjidh datën dhe orën</Text>
       </SafeAreaView>
 
       <ScrollView contentContainerStyle={styles.permbajtja} showsVerticalScrollIndicator={false}>
-        <View style={styles.ditet}>
-          {ditet.map((d, i) => (
+        <View style={styles.kalendari}>
+          <View style={styles.muajiRresht}>
             <Pressable
-              key={d.etiketa}
-              style={[styles.dita, dita === i && styles.ditaAktive]}
-              onPress={() => {
-                setDita(i);
-                setOra(null);
-              }}
-              accessibilityRole="button"
+              style={[styles.shigjeta, !kaPara && styles.shigjetaJoAktive]}
+              disabled={!kaPara}
+              onPress={() => setMuaji(new Date(muaji.getFullYear(), muaji.getMonth() - 1, 1))}
+              accessibilityLabel="Muaji i kaluar"
             >
-              <Text style={[styles.ditaEmri, dita === i && styles.ditaTekstAktive]}>{d.emriDites}</Text>
-              <Text style={[styles.ditaNumri, dita === i && styles.ditaTekstAktive]}>{d.numri}</Text>
+              <Ionicons name="chevron-back" size={20} color={ngjyrat.teksti} />
             </Pressable>
-          ))}
+            <Text style={styles.muajiEmri}>{emriIMuajit(muaji)}</Text>
+            <Pressable
+              style={[styles.shigjeta, !kaMbrapa && styles.shigjetaJoAktive]}
+              disabled={!kaMbrapa}
+              onPress={() => setMuaji(new Date(muaji.getFullYear(), muaji.getMonth() + 1, 1))}
+              accessibilityLabel="Muaji tjetër"
+            >
+              <Ionicons name="chevron-forward" size={20} color={ngjyrat.teksti} />
+            </Pressable>
+          </View>
+
+          <View style={styles.javaRresht}>
+            {JAVA.map((j) => (
+              <Text key={j} style={styles.javaDita}>
+                {j}
+              </Text>
+            ))}
+          </View>
+
+          <View style={styles.rrjeta}>
+            {qelizat.map((d, i) => {
+              if (!d) return <View key={`b${i}`} style={styles.qeliza} />;
+              const mbyllur = d.getTime() < tani0.getTime() || d.getTime() > maksimumi.getTime();
+              const ze = njejta(d, dita);
+              return (
+                <Pressable
+                  key={d.getTime()}
+                  style={styles.qeliza}
+                  disabled={mbyllur}
+                  onPress={() => {
+                    setDita(d);
+                    setOra(null);
+                  }}
+                  accessibilityRole="button"
+                  accessibilityState={{ disabled: mbyllur, selected: ze }}
+                >
+                  <View style={[styles.numri, ze && styles.numriAktiv]}>
+                    <Text style={[styles.numriTekst, mbyllur && styles.numriMbyllur, ze && styles.ditaTekstAktive]}>
+                      {d.getDate()}
+                    </Text>
+                  </View>
+                </Pressable>
+              );
+            })}
+          </View>
         </View>
+
+        <Text style={styles.orariTitulli}>{etiketaEDates(dita)}</Text>
 
         <View style={styles.oret}>
           {oret.map((o) => {
@@ -121,7 +180,7 @@ export default function Orari() {
       <ShiriPoshte
         permbledhja={
           s && sp && ora
-            ? `${s.emri} · ${sp.emri} · ${ditet[dita].etiketa} · ${ora}`
+            ? `${s.emri} · ${sp.emri} · ${etiketaEDates(dita)} · ${ora}`
             : "Zgjidh një orë për të rezervuar"
         }
         butoni="Rezervo terminin"
@@ -138,22 +197,36 @@ const styles = StyleSheet.create({
   titulli: { fontFamily: serif, fontSize: 28, color: ngjyrat.teksti },
   nen: { fontSize: 14, color: ngjyrat.gri, marginTop: -6 },
   permbajtja: { paddingHorizontal: 24, paddingBottom: 16, gap: 20 },
-  ditet: { flexDirection: "row", gap: 10 },
-  dita: {
-    flex: 1,
-    minHeight: 72,
-    borderRadius: 18,
+  kalendari: {
+    padding: 14,
+    borderRadius: 20,
     borderWidth: 1,
     borderColor: ngjyrat.kufiri,
     backgroundColor: ngjyrat.bardhe,
+    gap: 8,
+  },
+  muajiRresht: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  muajiEmri: { fontFamily: serif, fontSize: 20, color: ngjyrat.teksti },
+  shigjeta: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: ngjyrat.kufiri,
     alignItems: "center",
     justifyContent: "center",
-    gap: 2,
   },
-  ditaAktive: { backgroundColor: ngjyrat.kryesore, borderColor: ngjyrat.kryesore },
-  ditaEmri: { fontSize: 13, fontWeight: "600", color: ngjyrat.gri },
-  ditaNumri: { fontSize: 20, fontWeight: "700", color: ngjyrat.teksti },
+  shigjetaJoAktive: { opacity: 0.35 },
+  javaRresht: { flexDirection: "row" },
+  javaDita: { width: "14.285%", textAlign: "center", fontSize: 12, fontWeight: "700", color: ngjyrat.gri },
+  rrjeta: { flexDirection: "row", flexWrap: "wrap" },
+  qeliza: { width: "14.285%", height: 44, alignItems: "center", justifyContent: "center" },
+  numri: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
+  numriAktiv: { backgroundColor: ngjyrat.kryesore },
+  numriTekst: { fontSize: 15, fontWeight: "600", color: ngjyrat.teksti },
+  numriMbyllur: { color: ngjyrat.kufiriIErret },
   ditaTekstAktive: { color: ngjyrat.bardhe },
+  orariTitulli: { fontFamily: serif, fontSize: 20, color: ngjyrat.teksti },
   oret: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   ora: {
     width: "30%",
