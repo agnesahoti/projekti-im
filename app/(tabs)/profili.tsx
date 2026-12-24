@@ -13,6 +13,7 @@ const QENDRA_PER_FALAS = 5;
 export default function Profili() {
   const router = useRouter();
   const [email, setEmail] = useState("");
+  const [emri, setEmri] = useState("");
   const [numri, setNumri] = useState(0);
   const [kujtese, setKujtese] = useState(true);
 
@@ -36,6 +37,14 @@ export default function Profili() {
       (async () => {
         const { data: u } = await supabase.auth.getUser();
         setEmail(u.user?.email ?? "");
+        if (u.user) {
+          const { data: p } = await supabase
+            .from("profilet")
+            .select("emri")
+            .eq("user_id", u.user.id)
+            .maybeSingle();
+          setEmri(p?.emri ?? "");
+        }
         const { count } = await supabase
           .from("terminet")
           .select("id", { count: "exact", head: true });
@@ -46,7 +55,7 @@ export default function Profili() {
 
   const pjesa = numri % QENDRA_PER_FALAS;
   const mbetur = QENDRA_PER_FALAS - pjesa;
-  const inicialja = (email[0] ?? "?").toUpperCase();
+  const inicialja = ((emri || email)[0] ?? "?").toUpperCase();
 
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
@@ -54,6 +63,7 @@ export default function Profili() {
         <View style={styles.avatar}>
           <Text style={styles.avatarTekst}>{inicialja}</Text>
         </View>
+        {emri ? <Text style={styles.emriTekst}>{emri}</Text> : null}
         <Text style={styles.email}>{email}</Text>
       </View>
 
@@ -70,6 +80,7 @@ export default function Profili() {
       </View>
 
       <View style={styles.menuja}>
+        <Rresht ikona="person-outline" tekst="Ndrysho profilin" onPress={() => router.push("/redakto-profilin" as never)} />
         <Rresht ikona="calendar-outline" tekst="Terminet e mia" onPress={() => router.navigate("/terminet")} />
         <Rresht ikona="time-outline" tekst="Historiku i vizitave" onPress={() => router.push("/historiku" as never)} />
         <Rresht ikona="images-outline" tekst="Galeria" onPress={() => router.push("/galeria")} />
@@ -118,6 +129,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   avatarTekst: { fontFamily: serif, fontSize: 34, color: ngjyrat.kryesoreEErret },
+  emriTekst: { fontFamily: serif, fontSize: 22, color: ngjyrat.teksti },
   email: { fontSize: 15, fontWeight: "600", color: ngjyrat.teksti },
   besnikeria: { padding: 18, borderRadius: 22, backgroundColor: ngjyrat.naten, gap: 8 },
   besEtiketa: { fontSize: 11, fontWeight: "700", letterSpacing: 1.2, color: ngjyrat.tekstiNeNaten },
