@@ -1,3 +1,4 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
@@ -110,6 +111,11 @@ export default function Orari() {
             );
           })}
         </View>
+
+        <View style={styles.pagesa}>
+          <Ionicons name="cash-outline" size={20} color={ngjyrat.kryesoreEErret} />
+          <Text style={styles.pagesaTekst}>Pagesa bëhet vetëm cash në sallon.</Text>
+        </View>
       </ScrollView>
 
       <ShiriPoshte
@@ -163,5 +169,14 @@ const styles = StyleSheet.create({
   oraAktive: { backgroundColor: ngjyrat.kryesore, borderColor: ngjyrat.kryesore },
   oraZene: { backgroundColor: ngjyrat.joAktiv, borderColor: ngjyrat.joAktiv },
   oraTekst: { fontSize: 15, fontWeight: "700", color: ngjyrat.teksti },
+  pagesa: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    padding: 14,
+    borderRadius: 16,
+    backgroundColor: ngjyrat.kryesoreEZbehte,
+  },
+  pagesaTekst: { flex: 1, fontSize: 14, fontWeight: "600", color: ngjyrat.kryesoreEErret },
   oraTekstZene: { color: ngjyrat.gri, textDecorationLine: "line-through" },
 });
