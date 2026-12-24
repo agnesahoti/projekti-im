@@ -2,10 +2,9 @@
 
 ### 📲 Rezervo thonj, prerje flokësh ose qerpikë nga telefoni. Pa telefonata, pa pritje të panevojshme.
 
-Ky projekt është një aplikacion mobil për **Android**, i ndërtuar me React Native dhe Expo, për një sallon bukurie që ofron **thonj, prerje flokësh dhe qerpikë**. Klienti zgjedh shërbimin, specialisten, ditën dhe orën, dhe pronarët e sallonit i shohin terminet e të gjithë klientëve në një ekran të vetëm.
+Ky projekt është një aplikacion mobil për **Android**, i ndërtuar me React Native dhe Expo, për një sallon bukurie në Skenderaj që ofron **thonj, prerje flokësh dhe qerpikë**. Klienti zgjedh shërbimin, specialisten, datën dhe orën, ndërsa pronarët e sallonit i shohin terminet, klientët dhe të ardhurat në një vend.
 
 🎯 **Qëllimi:** një aplikacion i vërtetë me potencial për publikim në Google Play Store.
-
 
 ---
 
@@ -17,36 +16,44 @@ Aplikacioni e zgjidh këtë duke mundësuar:
 
 - 📱 Rezervimin e termineve direkt nga telefoni.
 - 👩‍🎨 Zgjedhjen e specialistes sipas shërbimit.
-- ⏳ Shfaqjen e radhës në sallon.
-- 🗓️ Menaxhimin e thjeshtë të termineve për pronarët.
+- 🚫 Asnjë rezervim të dyfishtë për të njëjtën orë dhe specialiste.
+- 🗓️ Menaxhimin e thjeshtë të termineve dhe të ardhurave për pronarët.
 
 ## ✨ Funksionalitetet
 
 ### 👤 Për klientin
 
-- 🔐 **Krijimi i llogarisë dhe hyrja** me email dhe fjalëkalim.
-- 🏠 **Kryefaqja** me fotot e sallonit, radhën aktuale, tri shërbimet kryesore dhe punët e fundit.
+- 🔐 **Krijimi i llogarisë dhe hyrja** me email dhe fjalëkalim (me konfirmim të email-it).
+- 🏠 **Kryefaqja** me fotot e sallonit, radhën aktuale, shërbimet, punët e fundit dhe vendndodhjen në hartë.
 - 💇 **Shërbimet** të ndara në Thonj, Prerje flokësh dhe Qerpikë, me kohëzgjatje dhe çmim.
 - 👩‍🎨 **Zgjedhja e specialistes:** për thonj klienti zgjedh Ertën ose Alisën, ndërsa për prerje flokësh dhe qerpikë shërben vetëm Shpresa.
-- 🕐 **Dita dhe ora:** orët e zëna nuk mund të zgjidhen.
-- 📅 **Terminet e mia** me mundësi anulimi.
+- 📅 **Kalendar mujor:** klienti zgjedh çdo datë (deri 60 ditë përpara) dhe orën.
+- 🚫 **Orët e zëna** për specialisten e zgjedhur nuk mund të zgjidhen, edhe nëse dy klientë rezervojnë njëkohësisht.
+- 💵 **Pagesa bëhet vetëm cash** në sallon.
+- 📋 **Terminet e mia** me mundësi anulimi.
+- 🔔 **Kujtesë** 1 orë para terminit (njoftim në telefon).
 - 🕘 **Historiku i vizitave** me numrin e vizitave dhe shumën e shpenzuar.
+- ⭐ **Karta e besnikërisë** që numëron vizitat.
 - 🖼️ **Galeria** me punë të sallonit, me filtra sipas kategorisë.
 - 🏷️ **Ofertat e muajit.**
-- ⭐ **Karta e besnikërisë** që numëron vizitat.
+- 👤 **Ndrysho profilin:** emri, telefoni dhe fjalëkalimi.
 
 ### 🛠️ Për pronarin (admin)
 
 - 📋 Skeda **Pronari** shfaqet vetëm për adminët.
 - 👀 Shihen terminet e të gjithë klientëve, me email-in e klientit, shërbimin, specialisten dhe çmimin.
+- 📊 **Statistika sipas muajve:** numri i klientëve, i termineve dhe të ardhurat për çdo muaj.
 - 🔔 Kur një klient rezervon, admini merr njoftim brenda aplikacionit në kohë reale (Supabase Realtime).
 - 🗑️ Admini mund t'i anulojë terminet.
+- 🖼️ **Menaxhimi i galerisë:** admini shton foto nga telefoni, dhe heq foto (edhe ato shembull) pa e ndryshuar kodin.
 
 ## 🔐 Siguria dhe rolet
 
-- Hyrja bëhet me **Supabase Auth**.
+- Hyrja bëhet me **Supabase Auth**, me konfirmim të email-it.
 - Çdo përdorues sheh vetëm terminet e veta. Kjo garantohet nga **Row Level Security (RLS)** në bazën e të dhënave, jo vetëm nga aplikacioni.
-- Roli ruhet në tabelën `profilet`: `klient` ose `admin`. Çdo llogari e re është **klient**. Admini caktohet vetëm me dorë nga Supabase, dhe asnjë përdorues nuk e ndryshon rolin nga aplikacioni.
+- Roli ruhet në tabelën `profilet`: `klient` ose `admin`. Çdo llogari e re është **klient**. Admini caktohet vetëm me dorë nga Supabase. Klienti mund të ndryshojë vetëm emrin dhe telefonin e tij, kurrë rolin.
+- Orët e zëna merren nga një funksion i sigurt (`oret_e_zena`) që nuk tregon kujt i përkasin, dhe një rregull i unikalitetit në bazë e pengon rezervimin e dyfishtë.
+- Vetëm adminët mund të ngarkojnë ose të fshijnë foto te galeria (rregulla në tabelë dhe në Storage).
 - Aplikacioni përdor vetëm çelësin publik (`publishable` / `anon`). Çelësi sekret (`service_role`) **nuk** vihet kurrë në aplikacion, në `.env` ose në GitHub.
 - Skedari `.env` nuk ngarkohet në GitHub (e mbron `.gitignore`).
 
@@ -61,56 +68,65 @@ Aplikacioni e zgjidh këtë duke mundësuar:
 | 🗄️ Supabase (Postgres) | Baza e të dhënave dhe rregullat RLS |
 | 🔑 Supabase Auth | Llogaritë dhe hyrja |
 | ⚡ Supabase Realtime | Njoftimi live për adminin |
-| 🖼️ expo-image | Shfaqja e fotove |
+| 📦 Supabase Storage | Ruajtja e fotove të galerisë |
+| 🔔 expo-notifications | Kujtesat para terminit |
+| 🖼️ expo-image, expo-image-picker | Shfaqja dhe zgjedhja e fotove |
 | 🎨 `@expo/vector-icons` | Ikonat e ndërfaqes |
 
 ## 📂 Struktura e projektit
 
 ```text
 app/
-├── _layout.tsx          # navigimi kryesor dhe mbrojtja sipas hyrjes
-├── login.tsx            # hyrja dhe krijimi i llogarisë
-├── sherbimet.tsx        # zgjedhja e shërbimit
-├── specialisti.tsx      # zgjedhja e specialistes
-├── orari.tsx            # dita, ora dhe konfirmimi i rezervimit
-├── galeria.tsx          # galeria e punëve
-├── ofertat.tsx          # ofertat e muajit
-├── historiku.tsx        # historiku i vizitave
+├── _layout.tsx             # navigimi kryesor dhe mbrojtja sipas hyrjes
+├── login.tsx               # hyrja dhe krijimi i llogarisë
+├── sherbimet.tsx           # zgjedhja e shërbimit
+├── specialisti.tsx         # zgjedhja e specialistes
+├── orari.tsx               # kalendari, ora dhe konfirmimi i rezervimit
+├── galeria.tsx             # galeria e punëve (admini shton/heq foto)
+├── ofertat.tsx             # ofertat e muajit
+├── historiku.tsx           # historiku i vizitave
+├── redakto-profilin.tsx    # ndryshimi i emrit, telefonit dhe fjalëkalimit
 └── (tabs)/
-    ├── _layout.tsx      # menuja poshtë (Pronari vetëm për adminët)
-    ├── index.tsx        # kryefaqja
-    ├── terminet.tsx     # terminet e mia
-    ├── profili.tsx      # profili dhe karta e besnikërisë
-    └── pronari.tsx      # pamja e pronarit (admin)
+    ├── _layout.tsx         # menuja poshtë (Pronari vetëm për adminët)
+    ├── index.tsx           # kryefaqja
+    ├── terminet.tsx        # terminet e mia
+    ├── profili.tsx         # profili dhe karta e besnikërisë
+    └── pronari.tsx         # pamja e pronarit: statistika dhe termine
 
 components/
-├── KthehuButon.tsx      # butoni "mbrapa"
-├── Mjegulla.tsx         # hija mbi foto për tekstin
-└── ShiriPoshte.tsx      # shiriti poshtë me butonin kryesor
+├── KthehuButon.tsx         # butoni "mbrapa"
+├── Mjegulla.tsx            # hija mbi foto për tekstin
+└── ShiriPoshte.tsx         # shiriti poshtë me butonin kryesor
 
 constants/
-├── ngjyrat.ts           # paleta e ngjyrave
-└── shkronjat.ts         # shkronjat e titujve
+├── ngjyrat.ts              # paleta e ngjyrave
+└── shkronjat.ts            # shkronjat e titujve
 
 data/
-├── fotot.ts             # lidhja me fotot
-└── salloni.ts           # shërbimet, çmimet, specialistet, ofertat
+├── fotot.ts                # lidhja me fotot
+└── salloni.ts              # emri, adresa, shërbimet, çmimet, specialistet, ofertat
 
 lib/
-├── supabase.ts          # lidhja me Supabase
-├── rezervo.ts           # ruajtja e rezervimit
-└── roli.ts              # leximi i rolit (klient ose admin)
+├── supabase.ts             # lidhja me Supabase
+├── rezervo.ts              # ruajtja e rezervimit
+├── roli.ts                 # leximi i rolit (klient ose admin)
+├── kujtesa.ts              # kujtesat para terminit
+└── galeria.ts              # fotot e galerisë nga Supabase
 
-utils/data.ts            # funksione ndihmëse për datat
-assets/images/salloni/   # fotot e sallonit
+utils/data.ts               # funksione ndihmëse për datat
+assets/images/salloni/      # fotot shembull të sallonit
 ```
 
 📌 **Ku ndryshohen gjërat e zakonshme:**
 
-- Emri i sallonit, çmimet, shërbimet, specialistet dhe ofertat: `data/salloni.ts`
-- Fotot: `assets/images/salloni/` (me të njëjtat emra) ose `data/fotot.ts`
+- Emri, adresa, harta, çmimet, shërbimet, specialistet dhe ofertat: `data/salloni.ts`
+- Fotot e galerisë: direkt nga aplikacioni (si admin)
 - Ngjyrat: `constants/ngjyrat.ts`
 - Emri i aplikacionit në telefon: `app.json` (fusha `name`)
+
+## 🖼️ Fotot
+
+Fotot shembull janë marrë nga interneti, **vetëm për testim**. Para publikimit admini i heq nga aplikacioni dhe shton fotot e vërteta të sallonit.
 
 ## 📑 Dokumentet e projektit
 
@@ -118,6 +134,10 @@ assets/images/salloni/   # fotot e sallonit
 - 💬 [BISEDAT.md](BISEDAT.md): bisedat me persona që përballen me problemin.
 - 🗺️ [HARTA.md](HARTA.md): rrjedha e aplikacionit dhe kufijtë e versionit fillestar.
 - 🎤 [PITCH.md](PITCH.md): prezantimi njëminutësh i projektit.
+
+## 💰 Modeli i biznesit
+
+Abonim mujor për sallon (rreth 15 € në muaj). Paguan sallon, klienti e përdor falas. Pagesa e shërbimeve bëhet cash në sallon, ndaj komisioni nuk është i mundshëm.
 
 ## 🛣️ Plani i zhvillimit
 
@@ -127,11 +147,9 @@ assets/images/salloni/   # fotot e sallonit
 | ✅ 2 | Integrimi me Supabase (baza e të dhënave) |
 | ✅ 3 | Llogaritë, hyrja dhe siguria me RLS |
 | ✅ 4 | Aplikacioni për sallon bukurie, rolet klient/admin, njoftimi live |
-| 🔜 5 | Orët e zëna sipas specialistes (pa rezervim të dyfishtë) |
-| 🔜 6 | Njoftime push dhe kujtesa para terminit |
-| 🔜 7 | Fotot e vërteta, emri përfundimtar dhe ikona |
-| 🎯 8 | Ndërtimi i APK-së dhe publikimi në Google Play Store |
+| ✅ 5 | Orët e zëna sipas specialistes (pa rezervim të dyfishtë) |
+| ✅ 6 | Kujtesa para terminit, kalendar, profili, statistika dhe galeria e menaxhuar nga admini |
+| 🔜 7 | Ndërtimi i APK-së, njoftime push për adminët dhe hyrja me Google |
+| 🔜 8 | Fotot e vërteta, ikona dhe emri përfundimtar |
+| 🎯 9 | Publikimi në Google Play Store |
 
-## 📸 Pamje nga aplikacioni
-
-Pamjet e reja të ekranit do të shtohen këtu.
