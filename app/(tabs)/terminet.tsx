@@ -93,6 +93,7 @@ export default function Terminet() {
                 {salloni.emri}
                 {item.cmimi ? ` · ${item.cmimi}` : ""}
               </Text>
+              <Text style={styles.info}>Pagesa: cash në sallon</Text>
               <Pressable style={styles.anulo} onPress={() => anulo(item.id)}>
                 <Text style={styles.anuloTekst}>Anulo terminin</Text>
               </Pressable>
