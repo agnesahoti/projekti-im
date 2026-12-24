@@ -8,6 +8,7 @@ import { serif } from "../../constants/shkronjat";
 import { salloni } from "../../data/salloni";
 import { useRoli } from "../../lib/roli";
 import { supabase } from "../../lib/supabase";
+import { dataETerminit, muajt } from "../../utils/data";
 
 type Termin = {
   id: number;
@@ -18,6 +19,34 @@ type Termin = {
   ora: string;
   specialisti?: string | null;
 };
+
+type Muaji = { celesi: string; emri: string; termine: number; kliente: number; euro: number };
+
+// "14 €" -> 14
+const euro = (c: string | null) => parseFloat((c ?? "").replace(",", ".").replace(/[^0-9.]/g, "")) || 0;
+
+function sipasMuajve(terminet: Termin[]): Muaji[] {
+  const grupet = new Map<string, { d: Date; klientet: Set<string>; termine: number; euro: number }>();
+  for (const t of terminet) {
+    const d = dataETerminit(t.data, t.ora);
+    if (!d) continue;
+    const celesi = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+    const g = grupet.get(celesi) ?? { d, klientet: new Set<string>(), termine: 0, euro: 0 };
+    g.klientet.add(t.user_id);
+    g.termine += 1;
+    g.euro += euro(t.cmimi);
+    grupet.set(celesi, g);
+  }
+  return [...grupet.entries()]
+    .sort((a, b) => (a[0] < b[0] ? 1 : -1))
+    .map(([celesi, g]) => ({
+      celesi,
+      emri: `${muajt[g.d.getMonth()].charAt(0).toUpperCase()}${muajt[g.d.getMonth()].slice(1)} ${g.d.getFullYear()}`,
+      termine: g.termine,
+      kliente: g.klientet.size,
+      euro: g.euro,
+    }));
+}
 
 export default function Pronari() {
   const { eshteAdmin, ngarkon } = useRoli();
@@ -133,6 +162,28 @@ export default function Pronari() {
         keyExtractor={(t) => String(t.id)}
         contentContainerStyle={styles.lista}
         showsVerticalScrollIndicator={false}
+        ListHeaderComponent={
+          <View style={styles.muajt}>
+            <Text style={styles.muajtTitulli}>Sipas muajve</Text>
+            {sipasMuajve(terminet).length === 0 ? (
+              <Text style={styles.meta}>Nuk ka ende të dhëna.</Text>
+            ) : (
+              sipasMuajve(terminet).map((m) => (
+                <View key={m.celesi} style={styles.muajiRresht}>
+                  <Text style={styles.muajiEmri}>{m.emri}</Text>
+                  <Text style={styles.muajiTekst}>
+                    {m.kliente} klientë · {m.termine} termine
+                  </Text>
+                  <Text style={styles.muajiEuro}>{m.euro} €</Text>
+                </View>
+              ))
+            )}
+            <Text style={styles.muajtShenim}>
+              Të ardhurat janë shuma e çmimeve të termineve (pagesa bëhet cash në sallon).
+            </Text>
+            <Text style={[styles.muajtTitulli, { marginTop: 8 }]}>Të gjitha terminet</Text>
+          </View>
+        }
         ListEmptyComponent={<Text style={styles.boshTekst}>Nuk ka ende asnjë termin.</Text>}
         renderItem={({ item }) => (
           <View style={styles.karta}>
@@ -184,6 +235,21 @@ const styles = StyleSheet.create({
     backgroundColor: ngjyrat.kryesore,
   },
   njoftimiTekst: { flex: 1, fontSize: 14, fontWeight: "700", color: ngjyrat.bardhe },
+  muajt: {
+    gap: 8,
+    padding: 16,
+    marginBottom: 4,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: ngjyrat.kufiri,
+    backgroundColor: ngjyrat.bardhe,
+  },
+  muajtTitulli: { fontFamily: serif, fontSize: 20, color: ngjyrat.teksti },
+  muajiRresht: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 36 },
+  muajiEmri: { width: 96, fontSize: 14, fontWeight: "700", color: ngjyrat.teksti },
+  muajiTekst: { flex: 1, fontSize: 13, color: ngjyrat.gri },
+  muajiEuro: { fontSize: 15, fontWeight: "700", color: ngjyrat.kryesoreEErret },
+  muajtShenim: { fontSize: 12, color: ngjyrat.gri },
   lista: { gap: 10, paddingBottom: 24 },
   karta: {
     flexDirection: "row",
