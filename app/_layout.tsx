@@ -30,6 +30,7 @@ export default function RootLayout() {
         <Stack.Screen name="galeria" />
         <Stack.Screen name="ofertat" />
         <Stack.Screen name="historiku" />
+        <Stack.Screen name="redakto-profilin" />
       </Stack.Protected>
       <Stack.Protected guard={!session}>
         <Stack.Screen name="login" />
