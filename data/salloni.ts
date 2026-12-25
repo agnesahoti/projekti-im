@@ -5,7 +5,6 @@ import { fotot } from "./fotot";
 
 export const salloni = {
   emri: "Salon Bukurie",
-  orari: "09:00 – 19:00",
   vendi: "Skenderaj",
   adresa: "Rruga 18 Qershori, përballë Gjykatës",
   // Lidhja e saktë nga Google Maps (Share → Copy link).

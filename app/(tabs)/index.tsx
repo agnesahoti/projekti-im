@@ -11,20 +11,11 @@ import { kategorite, salloni } from "../../data/salloni";
 import { useGaleria } from "../../lib/galeria";
 import { useRadha } from "../../lib/radha";
 
-// "Hapur tani" ose "Mbyllur", sipas orarit në data/salloni.ts (p.sh. "09:00 – 19:00").
+// Sallon nuk ka orar fiks: punon sipas termineve. Tregojmë sa termine janë në pritje sot.
 function statusiISotem(nePritje: number | null): string {
-  const [hap, mbyll] = salloni.orari.split(/\s*[–-]\s*/);
-  const minuta = (t: string) => {
-    const [h, m] = t.split(":").map(Number);
-    return h * 60 + m;
-  };
-  const tani = new Date();
-  const ora = tani.getHours() * 60 + tani.getMinutes();
-  if (ora >= minuta(hap) && ora < minuta(mbyll)) {
-    if (nePritje === null) return `Hapur tani · deri në ${mbyll}`;
-    return nePritje === 0 ? "Hapur tani · pa radhë" : `Hapur tani · ${nePritje} në pritje`;
-  }
-  return `Mbyllur · hapet ${ora < minuta(hap) ? "sot" : "nesër"} në ${hap}`;
+  if (nePritje === null) return "Rezervo online";
+  if (nePritje === 0) return "Sot pa radhë";
+  return `${nePritje} në pritje sot`;
 }
 
 export default function Kryefaqja() {
@@ -124,7 +115,7 @@ export default function Kryefaqja() {
           <Text style={styles.ofertaTekst}>
             {salloni.adresa}, {salloni.vendi}
           </Text>
-          <Text style={styles.ofertaTekst}>Çdo ditë {salloni.orari}</Text>
+          <Text style={styles.ofertaTekst}>Rezervo termin nga aplikacioni</Text>
         </View>
         <Ionicons name="navigate-outline" size={20} color={ngjyrat.kryesoreEErret} />
       </Pressable>
