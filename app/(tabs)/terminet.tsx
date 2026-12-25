@@ -5,7 +5,7 @@ import { Alert, FlatList, Pressable, StyleSheet, Text, View } from "react-native
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ngjyrat } from "../../constants/ngjyrat";
 import { serif } from "../../constants/shkronjat";
-import { radhaTani, salloni } from "../../data/salloni";
+import { salloni } from "../../data/salloni";
 import { rifreskoKujtesat } from "../../lib/kujtesa";
 import { supabase } from "../../lib/supabase";
 
@@ -72,12 +72,12 @@ export default function Terminet() {
           <View style={styles.bosh}>
             <Ionicons name="calendar-outline" size={48} color={ngjyrat.gri} />
             <Text style={styles.boshTitulli}>Nuk ke asnjë termin</Text>
-            <Pressable style={styles.butoni} onPress={() => router.push("/sherbimet")}>
+            <Pressable style={styles.butoni} onPress={() => router.push("/specialisti")}>
               <Text style={styles.butoniTekst}>Rezervo tani</Text>
             </Pressable>
           </View>
         }
-        renderItem={({ item, index }) => (
+        renderItem={({ item }) => (
           <View>
             <View style={styles.karta}>
               <View style={styles.statusi}>
@@ -98,14 +98,6 @@ export default function Terminet() {
                 <Text style={styles.anuloTekst}>Anulo terminin</Text>
               </Pressable>
             </View>
-            {index === 0 ? (
-              <View style={styles.radha}>
-                <Text style={styles.radhaEtiketa}>RADHA LIVE</Text>
-                <Text style={styles.radhaTekst}>
-                  {radhaTani.persona} persona para teje · ~{radhaTani.minuta} min
-                </Text>
-              </View>
-            ) : null}
           </View>
         )}
       />
@@ -144,13 +136,4 @@ const styles = StyleSheet.create({
   info: { fontSize: 14, color: ngjyrat.griEErret },
   anulo: { marginTop: 8, minHeight: 44, justifyContent: "center" },
   anuloTekst: { fontSize: 14, fontWeight: "700", color: ngjyrat.gabim },
-  radha: {
-    padding: 16,
-    marginBottom: 12,
-    borderRadius: 20,
-    backgroundColor: ngjyrat.naten,
-    gap: 4,
-  },
-  radhaEtiketa: { fontSize: 11, fontWeight: "700", letterSpacing: 1.2, color: ngjyrat.tekstiNeNaten },
-  radhaTekst: { fontSize: 15, fontWeight: "600", color: ngjyrat.bardhe },
 });
