@@ -8,37 +8,60 @@ import KthehuButon from "../components/KthehuButon";
 import ShiriPoshte from "../components/ShiriPoshte";
 import { ngjyrat } from "../constants/ngjyrat";
 import { serif } from "../constants/shkronjat";
-import { cmimiTekst, gjejSherbimin, kategorite, kohaTekst, sherbimet, type KategoriaId } from "../data/salloni";
+import {
+  cmimiPer,
+  cmimiTekst,
+  gjejSherbimin,
+  kategorite,
+  kohaTekst,
+  sherbimet,
+  specialistet,
+  type KategoriaId,
+} from "../data/salloni";
 
 export default function Sherbimet() {
   const router = useRouter();
-  const { kategoria } = useLocalSearchParams<{ kategoria?: string }>();
-  const fillimi = kategorite.some((k) => k.id === kategoria) ? (kategoria as KategoriaId) : kategorite[0].id;
+  const { kategoria, specialist } = useLocalSearchParams<{ kategoria?: string; specialist?: string }>();
+  const sp = specialistet.find((x) => x.id === specialist);
+
+  // Vetëm shërbimet që i bën specialistja e zgjedhur, me çmimet e saj.
+  const tePrera = sherbimet.filter((s) => (sp ? s.cmimet[sp.id] !== undefined : true));
+  const kats = kategorite.filter((k) => tePrera.some((s) => s.kategoria === k.id));
+  const fillimi = kats.some((k) => k.id === kategoria) ? (kategoria as KategoriaId) : (kats[0]?.id ?? kategorite[0].id);
   const [aktive, setAktive] = useState<KategoriaId>(fillimi);
   const [zgjedhur, setZgjedhur] = useState<string | null>(null);
 
-  const lista = sherbimet.filter((s) => s.kategoria === aktive);
+  const lista = tePrera.filter((s) => s.kategoria === aktive);
   const s = gjejSherbimin(zgjedhur ?? undefined);
+  const cmimi = (x: (typeof sherbimet)[number]) => (sp ? cmimiTekst(cmimiPer(x, sp.id)) : "");
 
   return (
     <View style={styles.container}>
       <SafeAreaView edges={["top"]} style={styles.krye}>
         <KthehuButon />
         <Text style={styles.titulli}>Zgjidh shërbimin</Text>
+        {sp ? <Text style={styles.nen}>Me {sp.emri}</Text> : null}
       </SafeAreaView>
 
-      <View style={styles.pilulat}>
-        {kategorite.map((k) => (
-          <Pressable
-            key={k.id}
-            style={[styles.pilula, aktive === k.id && styles.pilulaAktive]}
-            onPress={() => setAktive(k.id)}
-            accessibilityRole="button"
-          >
-            <Text style={[styles.pilulaTekst, aktive === k.id && styles.pilulaTekstAktive]}>{k.emri}</Text>
-          </Pressable>
-        ))}
-      </View>
+      {kats.length > 1 ? (
+        <View style={styles.pilulat}>
+          {kats.map((k) => (
+            <Pressable
+              key={k.id}
+              style={[styles.pilula, aktive === k.id && styles.pilulaAktive]}
+              onPress={() => {
+                setAktive(k.id);
+                setZgjedhur(null);
+              }}
+              accessibilityRole="button"
+            >
+              <Text style={[styles.pilulaTekst, aktive === k.id && styles.pilulaTekstAktive]}>{k.emri}</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : (
+        <View style={{ height: 14 }} />
+      )}
 
       <ScrollView contentContainerStyle={styles.lista} showsVerticalScrollIndicator={false}>
         {lista.map((x) => {
@@ -55,7 +78,8 @@ export default function Sherbimet() {
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={styles.emri}>{x.emri}</Text>
                 <Text style={styles.meta}>
-                  {kohaTekst(x.minuta)} · {cmimiTekst(x.cmimi)}
+                  {x.minuta ? `${kohaTekst(x.minuta)} · ` : ""}
+                  {cmimi(x)}
                 </Text>
               </View>
               <Ionicons
@@ -66,13 +90,14 @@ export default function Sherbimet() {
             </Pressable>
           );
         })}
+        {aktive === "thonj" && sp?.shenimi ? <Text style={styles.shenim}>{sp.shenimi}</Text> : null}
       </ScrollView>
 
       <ShiriPoshte
-        permbledhja={s ? `${s.emri} · ${kohaTekst(s.minuta)} · ${cmimiTekst(s.cmimi)}` : "Zgjidh një shërbim për të vazhduar"}
+        permbledhja={s ? `${s.emri} · ${cmimi(s)}` : "Zgjidh një shërbim për të vazhduar"}
         butoni="Vazhdo"
         onPress={() => {
-          if (s) router.push({ pathname: "/specialisti", params: { sherbim: s.id } });
+          if (s && sp) router.push({ pathname: "/orari", params: { sherbim: s.id, specialist: sp.id } });
         }}
       />
     </View>
@@ -83,6 +108,7 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: ngjyrat.sfondi },
   krye: { paddingHorizontal: 24, paddingTop: 8, gap: 12 },
   titulli: { fontFamily: serif, fontSize: 28, color: ngjyrat.teksti },
+  nen: { fontSize: 14, color: ngjyrat.gri, marginTop: -6 },
   pilulat: { flexDirection: "row", gap: 8, paddingHorizontal: 24, marginVertical: 14 },
   pilula: {
     minHeight: 40,
@@ -110,4 +136,5 @@ const styles = StyleSheet.create({
   mini: { width: 56, height: 56, borderRadius: 16, backgroundColor: ngjyrat.fotoBosh },
   emri: { fontSize: 16, fontWeight: "700", color: ngjyrat.teksti },
   meta: { fontSize: 13, color: ngjyrat.gri },
+  shenim: { fontSize: 13, color: ngjyrat.gri, textAlign: "center", paddingTop: 4 },
 });
