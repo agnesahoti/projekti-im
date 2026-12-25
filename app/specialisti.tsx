@@ -8,23 +8,27 @@ import KthehuButon from "../components/KthehuButon";
 import ShiriPoshte from "../components/ShiriPoshte";
 import { ngjyrat } from "../constants/ngjyrat";
 import { serif } from "../constants/shkronjat";
-import { gjejSherbimin, specialistet } from "../data/salloni";
+import { kategorite, sherbimet, specialistet, type KategoriaId } from "../data/salloni";
 
 export default function Specialisti() {
   const router = useRouter();
-  const { sherbim } = useLocalSearchParams<{ sherbim?: string }>();
-  const s = gjejSherbimin(sherbim);
-  const [zgjedhur, setZgjedhur] = useState<string | null>(null);
+  const { kategoria } = useLocalSearchParams<{ kategoria?: string }>();
+  const kat = kategorite.find((k) => k.id === kategoria);
 
-  const lista = specialistet.filter((x) => (s ? x.kategorite.includes(s.kategoria) : true));
+  const lista = specialistet.filter((x) => (kat ? x.kategorite.includes(kat.id as KategoriaId) : true));
+  // Kur ka vetëm një specialiste, ajo është e zgjedhur që në fillim.
+  const [zgjedhur, setZgjedhur] = useState<string | null>(lista.length === 1 ? lista[0].id : null);
   const sp = specialistet.find((x) => x.id === zgjedhur);
+
+  const numri = (id: string) =>
+    sherbimet.filter((s) => s.cmimet[id as keyof typeof s.cmimet] !== undefined && (!kat || s.kategoria === kat.id)).length;
 
   return (
     <View style={styles.container}>
       <SafeAreaView edges={["top"]} style={styles.krye}>
         <KthehuButon />
-        <Text style={styles.titulli}>Cilado që është e lirë</Text>
-        {s ? <Text style={styles.nen}>{s.emri}</Text> : null}
+        <Text style={styles.titulli}>Zgjidh specialisten</Text>
+        {kat ? <Text style={styles.nen}>{kat.emri}</Text> : null}
       </SafeAreaView>
 
       <ScrollView contentContainerStyle={styles.lista} showsVerticalScrollIndicator={false}>
@@ -48,7 +52,7 @@ export default function Specialisti() {
               <View style={{ flex: 1, gap: 2 }}>
                 <Text style={styles.emri}>{x.emri}</Text>
                 <Text style={styles.meta}>{x.roli}</Text>
-                <Text style={styles.termini}>Termini i parë: {x.terminiPare}</Text>
+                <Text style={styles.numri}>{numri(x.id)} shërbime</Text>
               </View>
               <Ionicons
                 name={ze ? "radio-button-on" : "radio-button-off"}
@@ -64,7 +68,7 @@ export default function Specialisti() {
         permbledhja={sp ? `Me ${sp.emri}` : "Zgjidh një specialiste për të vazhduar"}
         butoni="Vazhdo"
         onPress={() => {
-          if (sp && s) router.push({ pathname: "/orari", params: { sherbim: s.id, specialist: sp.id } });
+          if (sp) router.push({ pathname: "/sherbimet", params: kat ? { specialist: sp.id, kategoria: kat.id } : { specialist: sp.id } });
         }}
       />
     </View>
@@ -93,5 +97,5 @@ const styles = StyleSheet.create({
   inicialja: { fontFamily: serif, fontSize: 24, color: ngjyrat.kryesoreEErret },
   emri: { fontSize: 16, fontWeight: "700", color: ngjyrat.teksti },
   meta: { fontSize: 13, color: ngjyrat.gri },
-  termini: { fontSize: 12, fontWeight: "700", color: ngjyrat.kryesoreEErret },
+  numri: { fontSize: 12, fontWeight: "700", color: ngjyrat.kryesoreEErret },
 });
