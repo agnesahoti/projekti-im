@@ -7,7 +7,7 @@ import KthehuButon from "../components/KthehuButon";
 import ShiriPoshte from "../components/ShiriPoshte";
 import { ngjyrat } from "../constants/ngjyrat";
 import { serif } from "../constants/shkronjat";
-import { cmimiTekst, gjejSherbimin, oret, specialistet } from "../data/salloni";
+import { cmimiPer, cmimiTekst, gjejSherbimin, oret, specialistet } from "../data/salloni";
 import { ruajTerminin } from "../lib/rezervo";
 import { supabase } from "../lib/supabase";
 import { emriIMuajit, etiketaEDates } from "../utils/data";
@@ -61,7 +61,7 @@ export default function Orari() {
     setRuan(true);
     const gabim = await ruajTerminin({
       sherbimi: s.emri,
-      cmimi: cmimiTekst(s.cmimi),
+      cmimi: cmimiTekst(cmimiPer(s, sp.id)),
       data: etiketaEDates(dita),
       ora,
       specialisti: sp.emri,
