@@ -28,7 +28,6 @@ export default function RootLayout() {
         <Stack.Screen name="specialisti" />
         <Stack.Screen name="orari" />
         <Stack.Screen name="galeria" />
-        <Stack.Screen name="ofertat" />
         <Stack.Screen name="historiku" />
         <Stack.Screen name="redakto-profilin" />
       </Stack.Protected>
