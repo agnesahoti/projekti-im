@@ -24,9 +24,9 @@ Aplikacioni e zgjidh këtë duke mundësuar:
 ### 👤 Për klientin
 
 - 🔐 **Krijimi i llogarisë dhe hyrja** me email dhe fjalëkalim (me konfirmim të email-it).
-- 🏠 **Kryefaqja** me fotot e sallonit, radhën aktuale, shërbimet, punët e fundit dhe vendndodhjen në hartë.
-- 💇 **Shërbimet** të ndara në Thonj, Prerje flokësh dhe Qerpikë, me kohëzgjatje dhe çmim.
+- 🏠 **Kryefaqja** me fotot e sallonit, radhën reale (sa termine janë në pritje sot), shërbimet, punët e fundit dhe vendndodhjen në hartë.
 - 👩‍🎨 **Zgjedhja e specialistes:** për thonj klienti zgjedh Ertën ose Alisën, ndërsa për prerje flokësh dhe qerpikë shërben vetëm Shpresa.
+- 💇 **Shërbimet dhe çmimet e vërteta** të specialistes së zgjedhur: klienti sheh vetëm shërbimet dhe çmimet e saj (Thonj, Prerje flokësh, Qerpikë dhe vetulla).
 - 📅 **Kalendar mujor:** klienti zgjedh çdo datë (deri 60 ditë përpara) dhe orën.
 - 🚫 **Orët e zëna** për specialisten e zgjedhur nuk mund të zgjidhen, edhe nëse dy klientë rezervojnë njëkohësisht.
 - 💵 **Pagesa bëhet vetëm cash** në sallon.
@@ -35,8 +35,8 @@ Aplikacioni e zgjidh këtë duke mundësuar:
 - 🕘 **Historiku i vizitave** me numrin e vizitave dhe shumën e shpenzuar.
 - ⭐ **Karta e besnikërisë** që numëron vizitat.
 - 🖼️ **Galeria** me punë të sallonit, me filtra sipas kategorisë.
-- 🏷️ **Ofertat e muajit.**
 - 👤 **Ndrysho profilin:** emri, telefoni dhe fjalëkalimi.
+- 🗑️ **Fshij llogarinë** direkt nga aplikacioni (llogaria, profili dhe terminet fshihen).
 
 ### 🛠️ Për pronarin (admin)
 
@@ -45,6 +45,7 @@ Aplikacioni e zgjidh këtë duke mundësuar:
 - 📊 **Statistika sipas muajve:** numri i klientëve, i termineve dhe të ardhurat për çdo muaj.
 - 🔔 Kur një klient rezervon, admini merr njoftim brenda aplikacionit në kohë reale (Supabase Realtime).
 - 🗑️ Admini mund t'i anulojë terminet.
+- ✅ **Radha e sotme:** për çdo specialiste sa termine janë në pritje, dhe butoni ✓ **Përfundoi** kur termini mbaron. Radha që shohin klientët vjen nga ky status.
 - 🖼️ **Menaxhimi i galerisë:** admini shton foto nga telefoni, dhe heq foto (edhe ato shembull) pa e ndryshuar kodin.
 
 ## 🔐 Siguria dhe rolet
@@ -55,6 +56,7 @@ Aplikacioni e zgjidh këtë duke mundësuar:
 - Orët e zëna merren nga një funksion i sigurt (`oret_e_zena`) që nuk tregon kujt i përkasin, dhe një rregull i unikalitetit në bazë e pengon rezervimin e dyfishtë.
 - Vetëm adminët mund të ngarkojnë ose të fshijnë foto te galeria (rregulla në tabelë dhe në Storage).
 - Aplikacioni përdor vetëm çelësin publik (`publishable` / `anon`). Çelësi sekret (`service_role`) **nuk** vihet kurrë në aplikacion, në `.env` ose në GitHub.
+- Përdoruesi mund ta fshijë vetë llogarinë dhe të dhënat e tij (funksion i sigurt në bazë, i pamundur për llogaritë admin).
 - Skedari `.env` nuk ngarkohet në GitHub (e mbron `.gitignore`).
 
 ## 🛠️ Teknologjitë e përdorura
@@ -79,11 +81,10 @@ Aplikacioni e zgjidh këtë duke mundësuar:
 app/
 ├── _layout.tsx             # navigimi kryesor dhe mbrojtja sipas hyrjes
 ├── login.tsx               # hyrja dhe krijimi i llogarisë
-├── sherbimet.tsx           # zgjedhja e shërbimit
-├── specialisti.tsx         # zgjedhja e specialistes
+├── specialisti.tsx         # zgjedhja e specialistes (hapi i parë)
+├── sherbimet.tsx           # shërbimet dhe çmimet e specialistes së zgjedhur
 ├── orari.tsx               # kalendari, ora dhe konfirmimi i rezervimit
 ├── galeria.tsx             # galeria e punëve (admini shton/heq foto)
-├── ofertat.tsx             # ofertat e muajit
 ├── historiku.tsx           # historiku i vizitave
 ├── redakto-profilin.tsx    # ndryshimi i emrit, telefonit dhe fjalëkalimit
 └── (tabs)/
@@ -104,22 +105,24 @@ constants/
 
 data/
 ├── fotot.ts                # lidhja me fotot
-└── salloni.ts              # emri, adresa, shërbimet, çmimet, specialistet, ofertat
+└── salloni.ts              # emri, adresa, shërbimet, çmimet sipas specialistes
 
 lib/
 ├── supabase.ts             # lidhja me Supabase
 ├── rezervo.ts              # ruajtja e rezervimit
 ├── roli.ts                 # leximi i rolit (klient ose admin)
 ├── kujtesa.ts              # kujtesat para terminit
+├── radha.ts                # radha reale nga terminet e sotme
 └── galeria.ts              # fotot e galerisë nga Supabase
 
 utils/data.ts               # funksione ndihmëse për datat
+docs/privatesia.html        # politika e privatësisë
 assets/images/salloni/      # fotot shembull të sallonit
 ```
 
 📌 **Ku ndryshohen gjërat e zakonshme:**
 
-- Emri, adresa, harta, çmimet, shërbimet, specialistet dhe ofertat: `data/salloni.ts`
+- Emri, adresa, harta, çmimet, shërbimet dhe specialistet: `data/salloni.ts`
 - Fotot e galerisë: direkt nga aplikacioni (si admin)
 - Ngjyrat: `constants/ngjyrat.ts`
 - Emri i aplikacionit në telefon: `app.json` (fusha `name`)
@@ -134,6 +137,7 @@ Fotot shembull janë marrë nga interneti, **vetëm për testim**. Para publikim
 - 💬 [BISEDAT.md](BISEDAT.md): bisedat me persona që përballen me problemin.
 - 🗺️ [HARTA.md](HARTA.md): rrjedha e aplikacionit dhe kufijtë e versionit fillestar.
 - 🎤 [PITCH.md](PITCH.md): prezantimi njëminutësh i projektit.
+- 🔒 [Politika e privatësisë](https://agnesahoti.github.io/projekti-im/privatesia.html): çfarë të dhënash ruhen dhe si fshihen.
 
 ## 💰 Modeli i biznesit
 
