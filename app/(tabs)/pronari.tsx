@@ -8,7 +8,7 @@ import { serif } from "../../constants/shkronjat";
 import { salloni } from "../../data/salloni";
 import { useRoli } from "../../lib/roli";
 import { supabase } from "../../lib/supabase";
-import { dataETerminit, muajt } from "../../utils/data";
+import { dataETerminit, etiketaEDates, muajt } from "../../utils/data";
 
 type Termin = {
   id: number;
@@ -18,6 +18,7 @@ type Termin = {
   data: string;
   ora: string;
   specialisti?: string | null;
+  statusi?: string | null;
 };
 
 type Muaji = { celesi: string; emri: string; termine: number; kliente: number; euro: number };
@@ -95,6 +96,9 @@ export default function Pronari() {
       .on("postgres_changes", { event: "DELETE", schema: "public", table: "terminet" }, () => {
         ngarko();
       })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "terminet" }, () => {
+        ngarko();
+      })
       .subscribe();
     return () => {
       supabase.removeChannel(kanali);
@@ -114,6 +118,23 @@ export default function Pronari() {
       },
     ]);
   };
+
+  const perfundoi = async (id: number) => {
+    const { error } = await supabase.from("terminet").update({ statusi: "perfunduar" }).eq("id", id);
+    if (error) setGabim(error.message);
+    ngarko();
+  };
+
+  // Radha e sotme: termine të pa-përfunduara sot, për çdo specialiste, sipas orës.
+  const sot = etiketaEDates(new Date());
+  const radhaSot = terminet
+    .filter((t) => t.data === sot && t.statusi !== "perfunduar")
+    .sort((a, b) => a.ora.localeCompare(b.ora));
+  const sipasSpecialistes = new Map<string, Termin[]>();
+  radhaSot.forEach((t) => {
+    const em = t.specialisti ?? "Pa specialiste";
+    sipasSpecialistes.set(em, [...(sipasSpecialistes.get(em) ?? []), t]);
+  });
 
   if (ngarkon) return <SafeAreaView style={styles.container} />;
 
@@ -164,7 +185,20 @@ export default function Pronari() {
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
           <View style={styles.muajt}>
-            <Text style={styles.muajtTitulli}>Sipas muajve</Text>
+            <Text style={styles.muajtTitulli}>Radha e sotme</Text>
+            {radhaSot.length === 0 ? (
+              <Text style={styles.meta}>Nuk ka termine në pritje sot.</Text>
+            ) : (
+              [...sipasSpecialistes.entries()].map(([em, lista]) => (
+                <View key={em} style={styles.muajiRresht}>
+                  <Text style={styles.muajiEmri}>{em}</Text>
+                  <Text style={styles.muajiTekst}>
+                    {lista.length} në pritje · i radhës {lista[0].ora}
+                  </Text>
+                </View>
+              ))
+            )}
+            <Text style={[styles.muajtTitulli, { marginTop: 8 }]}>Sipas muajve</Text>
             {sipasMuajve(terminet).length === 0 ? (
               <Text style={styles.meta}>Nuk ka ende të dhëna.</Text>
             ) : (
@@ -198,6 +232,13 @@ export default function Pronari() {
                 {item.cmimi ? ` · ${item.cmimi}` : ""}
               </Text>
             </View>
+            {item.statusi === "perfunduar" ? (
+              <Ionicons name="checkmark-done" size={22} color={ngjyrat.gri} accessibilityLabel="Përfundoi" />
+            ) : (
+              <Pressable style={styles.perfundo} onPress={() => perfundoi(item.id)} accessibilityLabel="Shëno si përfunduar">
+                <Ionicons name="checkmark-circle-outline" size={26} color={ngjyrat.kryesoreEErret} />
+              </Pressable>
+            )}
             <Pressable style={styles.fshi} onPress={() => anulo(item.id)} accessibilityLabel="Anulo terminin">
               <Ionicons name="trash-outline" size={20} color={ngjyrat.gabim} />
             </Pressable>
@@ -263,6 +304,7 @@ const styles = StyleSheet.create({
   },
   sherbimi: { fontSize: 16, fontWeight: "700", color: ngjyrat.teksti },
   meta: { fontSize: 13, color: ngjyrat.gri },
+  perfundo: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   fshi: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
   bosh: { flex: 1, alignItems: "center", justifyContent: "center", gap: 8 },
   boshTitulli: { fontSize: 18, fontWeight: "700", color: ngjyrat.teksti },
