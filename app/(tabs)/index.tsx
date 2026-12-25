@@ -7,14 +7,32 @@ import Mjegulla from "../../components/Mjegulla";
 import { ngjyrat } from "../../constants/ngjyrat";
 import { serif } from "../../constants/shkronjat";
 import { fotot } from "../../data/fotot";
-import { kategorite, radhaTani, salloni } from "../../data/salloni";
+import { kategorite, salloni } from "../../data/salloni";
 import { useGaleria } from "../../lib/galeria";
+import { useRadha } from "../../lib/radha";
+
+// "Hapur tani" ose "Mbyllur", sipas orarit në data/salloni.ts (p.sh. "09:00 – 19:00").
+function statusiISotem(nePritje: number | null): string {
+  const [hap, mbyll] = salloni.orari.split(/\s*[–-]\s*/);
+  const minuta = (t: string) => {
+    const [h, m] = t.split(":").map(Number);
+    return h * 60 + m;
+  };
+  const tani = new Date();
+  const ora = tani.getHours() * 60 + tani.getMinutes();
+  if (ora >= minuta(hap) && ora < minuta(mbyll)) {
+    if (nePritje === null) return `Hapur tani · deri në ${mbyll}`;
+    return nePritje === 0 ? "Hapur tani · pa radhë" : `Hapur tani · ${nePritje} në pritje`;
+  }
+  return `Mbyllur · hapet ${ora < minuta(hap) ? "sot" : "nesër"} në ${hap}`;
+}
 
 export default function Kryefaqja() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const lart = Math.max(insets.top, StatusBar.currentHeight ?? 0);
   const { fotot: punet } = useGaleria();
+  const nePritje = useRadha();
 
   return (
     <ScrollView
@@ -29,7 +47,7 @@ export default function Kryefaqja() {
         <View style={[styles.heroLart, { top: lart + 8 }]}>
           <View style={styles.radha}>
             <Text style={styles.radhaTekst}>
-              {radhaTani.persona} persona në radhë · ~{radhaTani.minuta} min
+              {statusiISotem(nePritje)}
             </Text>
           </View>
           <Pressable style={styles.zilja} accessibilityRole="button" accessibilityLabel="Njoftimet">
@@ -42,7 +60,7 @@ export default function Kryefaqja() {
           <Text style={styles.titulli}>Thonj, flokë dhe qerpikë të përsosur</Text>
           <Pressable
             style={styles.butoni}
-            onPress={() => router.push("/sherbimet")}
+            onPress={() => router.push("/specialisti")}
             accessibilityRole="button"
           >
             <Text style={styles.butoniTekst}>Rezervo tani</Text>
@@ -56,7 +74,7 @@ export default function Kryefaqja() {
           <Pressable
             key={k.id}
             style={styles.pllaka}
-            onPress={() => router.push({ pathname: "/sherbimet", params: { kategoria: k.id } })}
+            onPress={() => router.push({ pathname: "/specialisti", params: { kategoria: k.id } })}
             accessibilityRole="button"
             accessibilityLabel={k.emri}
           >
@@ -92,21 +110,6 @@ export default function Kryefaqja() {
           </Pressable>
         ))}
       </ScrollView>
-
-      <Pressable
-        style={[styles.oferta, styles.anash]}
-        onPress={() => router.push("/ofertat")}
-        accessibilityRole="button"
-      >
-        <View style={styles.ofertaIkona}>
-          <Ionicons name="pricetag-outline" size={22} color={ngjyrat.kryesoreEErret} />
-        </View>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={styles.ofertaTitulli}>Ofertat e muajit</Text>
-          <Text style={styles.ofertaTekst}>Deri −20% për shërbimet e thonjve</Text>
-        </View>
-        <Ionicons name="chevron-forward" size={20} color={ngjyrat.gri} />
-      </Pressable>
 
       <Pressable
         style={[styles.oferta, styles.anash]}
