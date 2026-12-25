@@ -84,7 +84,6 @@ export default function Profili() {
         <Rresht ikona="calendar-outline" tekst="Terminet e mia" onPress={() => router.navigate("/terminet")} />
         <Rresht ikona="time-outline" tekst="Historiku i vizitave" onPress={() => router.push("/historiku" as never)} />
         <Rresht ikona="images-outline" tekst="Galeria" onPress={() => router.push("/galeria")} />
-        <Rresht ikona="pricetag-outline" tekst="Ofertat" onPress={() => router.push("/ofertat")} />
         <View style={styles.rresht}>
           <Ionicons name="notifications-outline" size={22} color={ngjyrat.teksti} />
           <Text style={styles.rreshtTekst}>Kujtesë para terminit</Text>
