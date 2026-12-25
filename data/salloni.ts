@@ -1,8 +1,7 @@
 import type { ImageSource } from "expo-image";
 import { fotot } from "./fotot";
 
-// ÇMIMET, EMRAT E SPECIALISTËVE DHE OFERTAT JANË SHEMBUJ.
-// Ndryshoji këtu dhe aplikacioni përditësohet kudo.
+// Çmimet e thonjve dhe qerpikëve janë të vërteta. Ndryshoji këtu dhe aplikacioni përditësohet kudo.
 
 export const salloni = {
   emri: "Salon Bukurie",
@@ -27,32 +26,52 @@ export type Kategoria = {
 };
 
 export const kategorite: Kategoria[] = [
-  { id: "thonj", emri: "Thonj", pershkrimi: "Manikyr, gel, akrilik", foto: fotot.thonjKafe },
-  { id: "floke", emri: "Prerje flokësh", pershkrimi: "Prerje, feston, stilim", foto: fotot.flokeGjata },
-  { id: "qerpike", emri: "Qerpikë", pershkrimi: "Vendosje dhe mbushje", foto: fotot.qerpikaSy },
+  { id: "thonj", emri: "Thonj", pershkrimi: "Manikyr, pedikyr, gel", foto: fotot.thonjKafe },
+  { id: "floke", emri: "Prerje flokësh", pershkrimi: "Prerje dhe fenirim", foto: fotot.flokeGjata },
+  { id: "qerpike", emri: "Qerpikë", pershkrimi: "Qerpikë, lifting, vetulla", foto: fotot.qerpikaSy },
 ];
+
+export type SpecialistId = "erta" | "alisa" | "shpresa";
 
 export type Sherbim = {
   id: string;
   kategoria: KategoriaId;
   emri: string;
-  minuta: number;
-  cmimi: number; // në euro
+  minuta?: number; // vetëm kur dihet kohëzgjatja e vërtetë
+  // Çmimi në euro për secilën specialiste që e ofron shërbimin.
+  cmimet: Partial<Record<SpecialistId, number>>;
   foto: ImageSource;
 };
 
+// Çmimet e thonjve dhe të qerpikëve janë nga çmimoret e vërteta të Ertës, Alisës dhe Shpresës.
 export const sherbimet: Sherbim[] = [
-  { id: "manikyr-klasik", kategoria: "thonj", emri: "Manikyr klasik", minuta: 40, cmimi: 8, foto: fotot.thonjKafe },
-  { id: "manikyr-gel", kategoria: "thonj", emri: "Manikyr me gel", minuta: 60, cmimi: 14, foto: fotot.thonjBleta },
-  { id: "thonj-akrilik", kategoria: "thonj", emri: "Thonj akrilik", minuta: 90, cmimi: 25, foto: fotot.thonjGure },
-  { id: "pedikyr", kategoria: "thonj", emri: "Pedikyr", minuta: 60, cmimi: 15, foto: fotot.sallPedikyr },
-  { id: "manikyr-pedikyr", kategoria: "thonj", emri: "Manikyr + pedikyr (ofertë)", minuta: 100, cmimi: 32, foto: fotot.thonjBordo },
-  { id: "prerje", kategoria: "floke", emri: "Prerje flokësh", minuta: 30, cmimi: 5, foto: fotot.flokeBob },
-  { id: "prerje-feston", kategoria: "floke", emri: "Prerje dhe feston", minuta: 40, cmimi: 12, foto: fotot.flokeGjata },
-  { id: "stilim", kategoria: "floke", emri: "Stilim flokësh", minuta: 45, cmimi: 10, foto: fotot.flokeGjata },
-  { id: "ngritje-qerpikesh", kategoria: "qerpike", emri: "Ngritje qerpikësh", minuta: 60, cmimi: 22, foto: fotot.qerpikaSy },
-  { id: "vendosje-qerpikesh", kategoria: "qerpike", emri: "Vendosje qerpikësh", minuta: 90, cmimi: 25, foto: fotot.qerpikaVetulla },
-  { id: "mbushje-qerpikesh", kategoria: "qerpike", emri: "Mbushje qerpikësh", minuta: 60, cmimi: 20, foto: fotot.qerpikaVetulla },
+  // Thonj · Pedikyr
+  { id: "pedikyr-llak-gell", kategoria: "thonj", emri: "Pedikyr · Thonj me llak gell", cmimet: { alisa: 7 }, foto: fotot.sallPedikyr },
+  { id: "pedikyr-gell", kategoria: "thonj", emri: "Pedikyr · Thonj me gell", cmimet: { erta: 8, alisa: 10 }, foto: fotot.sallPedikyr },
+  { id: "pedikyr-gell-ngjyre", kategoria: "thonj", emri: "Pedikyr · Thonj me gell + ngjyrë", cmimet: { erta: 10, alisa: 12 }, foto: fotot.sallPedikyr },
+  { id: "pedikyr-french", kategoria: "thonj", emri: "Pedikyr · French", cmimet: { erta: 12, alisa: 13 }, foto: fotot.thonjKafe },
+  { id: "pedikyr-ombre", kategoria: "thonj", emri: "Pedikyr · Ombre", cmimet: { alisa: 12 }, foto: fotot.thonjNgjyra },
+  { id: "pedikyr-chrome", kategoria: "thonj", emri: "Pedikyr · Chrome", cmimet: { erta: 12, alisa: 12 }, foto: fotot.thonjBordo },
+  // Thonj · Manikyr
+  { id: "manikyr-gell", kategoria: "thonj", emri: "Manikyr · Thonj me gell", cmimet: { erta: 10, alisa: 10 }, foto: fotot.thonjBleta },
+  { id: "manikyr-mbjellje", kategoria: "thonj", emri: "Manikyr · Mbjellja e thonjve", cmimet: { erta: 12, alisa: 12 }, foto: fotot.thonjGure },
+  { id: "manikyr-mbjellje-ngjyre", kategoria: "thonj", emri: "Manikyr · Mbjellja e thonjve + ngjyrë", cmimet: { alisa: 14 }, foto: fotot.thonjGure },
+  { id: "manikyr-french", kategoria: "thonj", emri: "Manikyr · French", cmimet: { erta: 15, alisa: 15 }, foto: fotot.thonjKafe },
+  { id: "manikyr-ombre", kategoria: "thonj", emri: "Manikyr · Ombre", cmimet: { erta: 15, alisa: 15 }, foto: fotot.thonjNgjyra },
+  { id: "manikyr-chrome", kategoria: "thonj", emri: "Manikyr · Chrome", cmimet: { erta: 14, alisa: 14 }, foto: fotot.thonjBordo },
+  // Thonj · Heqje
+  { id: "heqje-puna-ime", kategoria: "thonj", emri: "Heqja e thonjve (puna ime)", cmimet: { alisa: 3 }, foto: fotot.thonjDantella },
+  { id: "heqje", kategoria: "thonj", emri: "Heqja e thonjve", cmimet: { erta: 5, alisa: 5 }, foto: fotot.thonjDantella },
+  { id: "heqje-acrylic", kategoria: "thonj", emri: "Heqja e thonjve (acrylic)", cmimet: { erta: 7, alisa: 7 }, foto: fotot.thonjDantella },
+  // Prerje flokësh (Shpresa)
+  { id: "prerje-fenirim", kategoria: "floke", emri: "Prerje & fenirim profesional", cmimet: { shpresa: 10 }, foto: fotot.flokeBob },
+  // Qerpikë dhe vetulla (Shpresa)
+  { id: "qerpike-classic", kategoria: "qerpike", emri: "Classic eyelashes", cmimet: { shpresa: 25 }, foto: fotot.qerpikaSy },
+  { id: "qerpike-mix", kategoria: "qerpike", emri: "Mix eyelashes", cmimet: { shpresa: 30 }, foto: fotot.qerpikaSy },
+  { id: "qerpike-volume", kategoria: "qerpike", emri: "Volume eyelashes", cmimet: { shpresa: 35 }, foto: fotot.qerpikaSy },
+  { id: "eyelash-lifting", kategoria: "qerpike", emri: "Eyelash lifting", cmimet: { shpresa: 15 }, foto: fotot.qerpikaSy },
+  { id: "brow-lamination", kategoria: "qerpike", emri: "Brow lamination", cmimet: { shpresa: 15 }, foto: fotot.qerpikaVetulla },
+  { id: "formimi-vetullave", kategoria: "qerpike", emri: "Formimi i vetullave", cmimet: { shpresa: 5 }, foto: fotot.qerpikaVetulla },
 ];
 
 export function gjejSherbimin(id: string | undefined): Sherbim | undefined {
@@ -67,23 +86,37 @@ export function kohaTekst(minuta: number): string {
   return `${minuta} min`;
 }
 
+// Çmimi i shërbimit te një specialiste e caktuar.
+export function cmimiPer(s: Sherbim, specialistId: string): number {
+  const c = s.cmimet[specialistId as SpecialistId];
+  return c ?? Math.min(...Object.values(s.cmimet));
+}
+
+// Çmimi që shfaqet para se klienti të zgjedhë specialisten: "10 €" ose "8 – 10 €".
+export function cmimiShfaqur(s: Sherbim): string {
+  const v = Object.values(s.cmimet);
+  const min = Math.min(...v);
+  const max = Math.max(...v);
+  return min === max ? cmimiTekst(min) : `${min} – ${max} €`;
+}
+
 export function cmimiNga(kategoria: KategoriaId): number {
-  return Math.min(...sherbimet.filter((s) => s.kategoria === kategoria).map((s) => s.cmimi));
+  return Math.min(...sherbimet.filter((s) => s.kategoria === kategoria).flatMap((s) => Object.values(s.cmimet)));
 }
 
 export type Specialist = {
-  id: string;
+  id: SpecialistId;
   emri: string;
   roli: string;
   kategorite: KategoriaId[];
-  terminiPare: string;
+  shenimi?: string; // tregohet nën listën e shërbimeve të thonjve
   foto?: ImageSource; // shtoje portretin e vërtetë kur ta kesh
 };
 
 export const specialistet: Specialist[] = [
-  { id: "erta", emri: "Erta", roli: "Thonj", kategorite: ["thonj"], terminiPare: "Sot · 11:00" },
-  { id: "alisa", emri: "Alisa", roli: "Thonj", kategorite: ["thonj"], terminiPare: "Sot · 13:00" },
-  { id: "shpresa", emri: "Shpresa", roli: "Prerje flokësh dhe qerpikë", kategorite: ["floke", "qerpike"], terminiPare: "Sot · 12:30" },
+  { id: "erta", emri: "Erta", roli: "Thonj", kategorite: ["thonj"], shenimi: "Dizajnet paguhen ekstra." },
+  { id: "alisa", emri: "Alisa", roli: "Thonj", kategorite: ["thonj"], shenimi: "Dizajnet paguhen ekstra (15 – 25 €)." },
+  { id: "shpresa", emri: "Shpresa", roli: "Prerje flokësh dhe qerpikë", kategorite: ["floke", "qerpike"] },
 ];
 
 export const oret = ["10:00", "10:30", "11:00", "11:30", "12:00", "13:00", "14:00", "15:00", "16:00"];
@@ -110,31 +143,3 @@ export const galeria: FotoGalerie[] = [
   { id: "g11", foto: fotot.sallDivan, kategoria: "salloni", pershkrimi: "Këndi i pritjes" },
   { id: "g12", foto: fotot.sallPedikyr, kategoria: "salloni", pershkrimi: "Karrigia e pedikyrit" },
 ];
-
-export const ofertat = {
-  kryesore: {
-    sherbimId: "manikyr-pedikyr",
-    zbritje: "−20%",
-    titulli: "Manikyr + pedikyr",
-    pershkrimi: "Dy shërbime në një vizitë",
-    cmimiRi: 32,
-    cmimiVjeter: 40,
-    foto: fotot.thonjBordo,
-  },
-  teVogla: [
-    {
-      kategoria: "qerpike" as KategoriaId,
-      zbritje: "−15%",
-      titulli: "Qerpikë të reja",
-      pershkrimi: "Për herën e parë",
-      foto: fotot.qerpikaVetulla,
-    },
-    {
-      kategoria: "floke" as KategoriaId,
-      zbritje: "−10%",
-      titulli: "Prerje + feston",
-      pershkrimi: "Të mërkurave",
-      foto: fotot.flokeBob,
-    },
-  ],
-};
