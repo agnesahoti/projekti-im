@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { Alert, Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { Alert, Linking, Pressable, StyleSheet, Switch, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ngjyrat } from "../../constants/ngjyrat";
 import { serif } from "../../constants/shkronjat";
@@ -9,6 +9,7 @@ import { fshiKujtesat, kerkoLejen, kujteseAktive, njoftimProve, rifreskoKujtesat
 import { supabase } from "../../lib/supabase";
 
 const QENDRA_PER_FALAS = 5;
+const PRIVATESIA = "https://agnesahoti.github.io/projekti-im/privatesia.html";
 
 export default function Profili() {
   const router = useRouter();
@@ -53,6 +54,28 @@ export default function Profili() {
     }, [])
   );
 
+  const fshijLlogarine = () =>
+    Alert.alert(
+      "Fshij llogarinë",
+      "Llogaria, profili dhe të gjitha terminet e tua do të fshihen përgjithmonë. Kjo nuk kthehet mbrapsht.",
+      [
+        { text: "Anulo", style: "cancel" },
+        {
+          text: "Fshije",
+          style: "destructive",
+          onPress: async () => {
+            const { error } = await supabase.rpc("fshij_llogarine");
+            if (error) {
+              Alert.alert("Llogaria nuk u fshi", error.message);
+              return;
+            }
+            await fshiKujtesat();
+            await supabase.auth.signOut();
+          },
+        },
+      ]
+    );
+
   const pjesa = numri % QENDRA_PER_FALAS;
   const mbetur = QENDRA_PER_FALAS - pjesa;
   const inicialja = ((emri || email)[0] ?? "?").toUpperCase();
@@ -84,6 +107,7 @@ export default function Profili() {
         <Rresht ikona="calendar-outline" tekst="Terminet e mia" onPress={() => router.navigate("/terminet")} />
         <Rresht ikona="time-outline" tekst="Historiku i vizitave" onPress={() => router.push("/historiku" as never)} />
         <Rresht ikona="images-outline" tekst="Galeria" onPress={() => router.push("/galeria")} />
+        <Rresht ikona="shield-checkmark-outline" tekst="Politika e privatësisë" onPress={() => Linking.openURL(PRIVATESIA)} />
         <View style={styles.rresht}>
           <Ionicons name="notifications-outline" size={22} color={ngjyrat.teksti} />
           <Text style={styles.rreshtTekst}>Kujtesë para terminit</Text>
@@ -101,6 +125,10 @@ export default function Profili() {
           await supabase.auth.signOut();
         }} accessibilityRole="button">
         <Text style={styles.daljaTekst}>Dil nga llogaria</Text>
+      </Pressable>
+
+      <Pressable style={styles.fshije} onPress={fshijLlogarine} accessibilityRole="button">
+        <Text style={styles.fshijeTekst}>Fshij llogarinë</Text>
       </Pressable>
     </SafeAreaView>
   );
@@ -156,5 +184,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  fshije: { minHeight: 44, alignItems: "center", justifyContent: "center", marginTop: 6 },
+  fshijeTekst: { fontSize: 13, color: ngjyrat.gri, textDecorationLine: "underline" },
   daljaTekst: { fontSize: 15, fontWeight: "700", color: ngjyrat.gabim },
 });
