@@ -55,6 +55,7 @@ export default function Pronari() {
   const [emailet, setEmailet] = useState<Record<string, string>>({});
   const [gabim, setGabim] = useState<string | null>(null);
   const [njoftimi, setNjoftimi] = useState<string | null>(null);
+  const [spec, setSpec] = useState<string | null>(null);
 
   const ngarko = useCallback(async () => {
     // RLS: vetëm adminët i marrin terminet e të gjithëve.
@@ -68,6 +69,12 @@ export default function Pronari() {
     }
     setGabim(null);
     setTerminet((data ?? []) as Termin[]);
+
+    const { data: u } = await supabase.auth.getUser();
+    if (u.user) {
+      const { data: im } = await supabase.from("profilet").select("specialisti").eq("user_id", u.user.id).maybeSingle();
+      setSpec(im?.specialisti ?? null);
+    }
 
     const { data: profilet } = await supabase.from("profilet").select("user_id, email");
     const hartë: Record<string, string> = {};
@@ -153,7 +160,7 @@ export default function Pronari() {
   return (
     <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.krye}>
-        <Text style={styles.nentitulli}>Pamja e pronarit</Text>
+        <Text style={styles.nentitulli}>{spec ? `Terminet e ${spec}` : "Pamja e pronarit"}</Text>
         <Text style={styles.titulli}>{salloni.emri}</Text>
       </View>
 
