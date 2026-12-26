@@ -40,8 +40,8 @@ Aplikacioni e zgjidh këtë duke mundësuar:
 
 ### 🛠️ Për pronarin (admin)
 
-- 📋 Skeda **Pronari** shfaqet vetëm për adminët.
-- 👀 Shihen terminet e të gjithë klientëve, me email-in e klientit, shërbimin, specialisten dhe çmimin.
+- 📋 Skeda **Pronari** shfaqet vetëm për adminët (Erta, Alisa dhe Shpresa).
+- 👀 **Secila specialiste sheh vetëm terminet e veta**, me email-in e klientit, shërbimin dhe çmimin. Alisa nuk i sheh terminet e Ertës, dhe anasjelltas.
 - 📊 **Statistika sipas muajve:** numri i klientëve, i termineve dhe të ardhurat për çdo muaj.
 - 🔔 Kur një klient rezervon, admini merr njoftim brenda aplikacionit në kohë reale (Supabase Realtime).
 - 🗑️ Admini mund t'i anulojë terminet.
@@ -52,7 +52,7 @@ Aplikacioni e zgjidh këtë duke mundësuar:
 
 - Hyrja bëhet me **Supabase Auth**, me konfirmim të email-it.
 - Çdo përdorues sheh vetëm terminet e veta. Kjo garantohet nga **Row Level Security (RLS)** në bazën e të dhënave, jo vetëm nga aplikacioni.
-- Roli ruhet në tabelën `profilet`: `klient` ose `admin`. Çdo llogari e re është **klient**. Admini caktohet vetëm me dorë nga Supabase. Klienti mund të ndryshojë vetëm emrin dhe telefonin e tij, kurrë rolin.
+- Roli ruhet në tabelën `profilet`: `klient` ose `admin`. Adminit i caktohet edhe specialistja, dhe rregullat e bazës (RLS) e lejojnë të shohë, fshijë ose përfundojë vetëm terminet e saj. Çdo llogari e re është **klient**. Admini caktohet vetëm me dorë nga Supabase. Klienti mund të ndryshojë vetëm emrin dhe telefonin e tij, kurrë rolin.
 - Orët e zëna merren nga një funksion i sigurt (`oret_e_zena`) që nuk tregon kujt i përkasin, dhe një rregull i unikalitetit në bazë e pengon rezervimin e dyfishtë.
 - Vetëm adminët mund të ngarkojnë ose të fshijnë foto te galeria (rregulla në tabelë dhe në Storage).
 - Aplikacioni përdor vetëm çelësin publik (`publishable` / `anon`). Çelësi sekret (`service_role`) **nuk** vihet kurrë në aplikacion, në `.env` ose në GitHub.
@@ -134,7 +134,7 @@ Fotot shembull janë marrë nga interneti, **vetëm për testim**. Para publikim
 ## 📑 Dokumentet e projektit
 
 - 👥 [EKIPI.md](EKIPI.md): anëtarët e ekipit dhe përdoruesi i parë.
-- 💬 [BISEDAT.md](BISEDAT.md): bisedat me persona që përballen me problemin.
+- 💬 [BISEDAT.md](BISEDAT.md): bisedat e vërteta me klientë të sallonit.
 - 🗺️ [HARTA.md](HARTA.md): rrjedha e aplikacionit dhe kufijtë e versionit fillestar.
 - 🎤 [PITCH.md](PITCH.md): prezantimi njëminutësh i projektit.
 - 🔒 [Politika e privatësisë](https://agnesahoti.github.io/projekti-im/privatesia.html): çfarë të dhënash ruhen dhe si fshihen.
@@ -153,7 +153,8 @@ Abonim mujor për sallon (rreth 15 € në muaj). Paguan sallon, klienti e përd
 | ✅ 4 | Aplikacioni për sallon bukurie, rolet klient/admin, njoftimi live |
 | ✅ 5 | Orët e zëna sipas specialistes (pa rezervim të dyfishtë) |
 | ✅ 6 | Kujtesa para terminit, kalendar, profili, statistika dhe galeria e menaxhuar nga admini |
-| 🔜 7 | Ndërtimi i APK-së, njoftime push për adminët dhe hyrja me Google |
-| 🔜 8 | Fotot e vërteta, ikona dhe emri përfundimtar |
-| 🎯 9 | Publikimi në Google Play Store |
+| ✅ 7 | Çmimet e vërteta sipas specialistes, Radha live, politika e privatësisë, fshirja e llogarisë, secila specialiste sheh vetëm terminet e veta |
+| 🔜 8 | Ndërtimi i APK-së, njoftime push për adminët dhe hyrja me Google |
+| 🔜 9 | Fotot e vërteta, ikona dhe emri përfundimtar |
+| 🎯 10 | Publikimi në Google Play Store |
 
