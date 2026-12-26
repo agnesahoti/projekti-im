@@ -1,34 +1,73 @@
-# BISEDAT — Termini Online
+# BISEDAT
 
-## Biseda 1 — Rezervimi te berberi
+Biseda me klientë dhe pronaren e sallonit të bukurisë, të cilat kanë për qëllim identifikimin e problemeve gjatë rezervimit të termineve.
 
-**Përdoruesi:** Klient që rezervon termine te berberi.
+## Pyetjet për klientët
 
-- **Problemi:** Klienti dëshiron të caktojë termin, por nuk e di nëse berberi ka kohë të lirë.
-- **Si e zgjidh zakonisht:** Duhet ta telefonojë ose të shkojë personalisht për të pyetur.
-- **Vështirësia:** Mund të mos marrë përgjigje menjëherë ose të mos gjejë termin në kohën që i përshtatet.
-- **Çfarë duhet të verifikohet:** Sa shpesh ndodh kjo dhe sa kohë humbet klienti.
+1. Si e cakton zakonisht një termin në sallon?
+2. Sa shpesh ndodh që nuk merr përgjigje ose nuk gjen orë të lirë?
+3. Sa kohë humb për të caktuar një termin?
+4. A do ta përdorje një aplikacion ku e sheh vetë orën e lirë dhe rezervon?
+5. Çfarë do të të pengonte ta përdorje?
 
-## Biseda 2 — Rezervimi te salloni i bukurisë
+---
 
-**Përdoruesi:** Kliente që dëshiron të rezervojë një shërbim në sallon bukurie.
+## Biseda 1
 
-- **Problemi:** Duhet të kontaktojë sallonin për të pyetur për oraret e lira.
-- **Si e zgjidh zakonisht:** Kontakton sallonin përmes telefonit ose mesazheve.
-- **Vështirësia:** Mund të ketë vonesa në përgjigje dhe nevojë për disa mesazhe derisa të caktohet termini.
-- **Çfarë duhet të verifikohet:** Sa shpesh ndodhin këto vonesa dhe si ndikojnë në rezervim.
+- **Data:** 25.12.2026
+- **Kush është:** Suela Ahmeti, kliente e sallonit të bukurisë.
 
-## Biseda 3 — Rezervimi te mjeku familjar
+**Përgjigjet:**
 
-**Përdoruesi:** Person që dëshiron të caktojë një termin te mjeku familjar.
+1. Për caktimin e termineve në sallon zakonisht duhet t'u shkruaj në rrjetet sociale.
+2. Mospërgjigjja dhe mosgjetja e një orari që na përshtatet të dyja palëve ndodhin shpesh.
+3. Procesi është mjaft i lodhshëm dhe merr kohë, sepse duhet të pres gjatë ditës për një përgjigje.
+4. Po, patjetër që do ta përdorja, sepse do të kurseja kohë dhe do të gjeja më shpejt një orar të përshtatshëm.
+5. Nuk do ta përdorja nëse të dhënat e mia personale mund të keqpërdoreshin ose nëse aplikacioni nuk do të ishte funksional.
 
-- **Problemi:** Dëshiron të dijë kur mund të marrë termin dhe si mund ta caktojë atë.
-- **Si e zgjidh zakonisht:** Kontakton ordinancën ose pyet për mënyrën e rezervimit.
-- **Vështirësia:** Mund të mos e ketë të qartë orarin e lirë ose procedurën e rezervimit.
-- **Çfarë duhet të verifikohet:** Si funksionon aktualisht rezervimi dhe cilat janë pengesat më të shpeshta.
+**Çfarë mësova:** Klientet kanë nevojë për rezervim më të shpejtë, por shqetësimi kryesor është siguria e të dhënave personale.
 
-## Përfundim paraprak
+**Çfarë ndryshova në aplikacion pas kësaj:** Shtova politikën e privatësisë, butonin "Fshij llogarinë" dhe rregullat RLS, në mënyrë që secili përdorues të ketë qasje vetëm në të dhënat e veta.
 
-Termini Online synon ta lehtësojë caktimin e termineve duke u mundësuar klientëve të shohin oraret e disponueshme dhe të kërkojnë një rezervim në një vend të vetëm.
+---
 
-**Shënim:** Këto janë skenarë shembull, jo intervista të realizuara. Për dorëzimin përfundimtar, plotësoji me përgjigje nga tri biseda reale.
+## Biseda 2
+
+- **Data:** 25.12.2026
+- **Kush është:** Elma Arifi, kliente e sallonit të bukurisë.
+
+**Përgjigjet:**
+
+1. Zakonisht termin e caktoj duke i shkruar sallonit në Instagram. Ndonjëherë pres 15–20 minuta për përgjigje, ndërsa nganjëherë edhe më gjatë.
+2. Aplikacioni do të më ndihmonte shumë, sepse do të mund ta zgjidhja vetë orarin e lirë pa pritur përgjigje.
+3. Do të më pengonte nëse aplikacioni nuk do të ishte i sigurt ose nëse oraret nuk do të përditësoheshin rregullisht.
+
+**Çfarë mësova:** Klientet kërkojnë siguri dhe orare të përditësuara, në mënyrë që rezervimi të jetë sa më i lehtë.
+
+**Çfarë ndryshova në aplikacion pas kësaj:** Lidhja me bazën e të dhënave mundëson përditësimin e termineve pas rezervimit dhe parandalimin e rezervimeve të dyfishta. Gjithashtu, shtova politikën e privatësisë dhe butonin "Fshij llogarinë".
+
+---
+
+## Biseda 3 – Pronare e sallonit
+
+- **Data:** 26.12.2026
+- **Kush është:** Erta, pronare e sallonit të bukurisë.
+
+**Pyetjet dhe përgjigjet:**
+
+1. Terminet i mbaj kryesisht përmes Instagramit dhe WhatsApp-it.
+2. Ndonjëherë klientet nuk paraqiten në termin e caktuar ose ndodhin mbivendosje të rezervimeve.
+3. Më merr rreth 1–2 orë në ditë për t'iu përgjigjur klienteve dhe për të organizuar terminet.
+4. Po, do ta përdorja, sepse do të ma lehtësonte punën. Do të më pengonte nëse aplikacioni do të ishte i komplikuar ose nuk do të funksiononte siç duhet.
+
+**Çfarë mësova:** Pronaret e salloneve humbin kohë duke organizuar termine dhe kanë nevojë për një sistem më të lehtë.
+
+**Çfarë ndryshova në aplikacion pas kësaj:** U fokusova në organizimin e termineve, shfaqjen e orareve të lira dhe shmangien e rezervimeve të dyfishta.
+
+---
+
+## Përfundim
+
+Nga bisedat kuptova se problemet kryesore janë pritja për përgjigje, humbja e kohës, mungesa e orareve të lira dhe organizimi i rezervimeve. Gjithashtu, siguria e të dhënave personale është shumë e rëndësishme për klientet.
+
+Bazuar në këto përgjigje, aplikacionin e zhvillova duke u fokusuar në rezervimin online, shfaqjen e orareve të lira, parandalimin e rezervimeve të dyfishta dhe mbrojtjen e të dhënave personale. Qëllimi është të lehtësohet puna e pronareve dhe të kursehet koha e klienteve.
