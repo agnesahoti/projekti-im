@@ -41,9 +41,6 @@ export default function Kryefaqja() {
               {statusiISotem(nePritje)}
             </Text>
           </View>
-          <Pressable style={styles.zilja} accessibilityRole="button" accessibilityLabel="Njoftimet">
-            <Ionicons name="notifications-outline" size={22} color={ngjyrat.teksti} />
-          </Pressable>
         </View>
 
         <View style={styles.heroPoshte}>
