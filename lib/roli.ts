@@ -7,6 +7,7 @@ export type Roli = "klient" | "admin";
 // Kontrolli i vërtetë bëhet në Supabase (RLS); këtu vetëm tregohet ose fshihet ekrani.
 export function useRoli() {
   const [roli, setRoli] = useState<Roli>("klient");
+  const [specialisti, setSpecialisti] = useState<string | null>(null);
   const [ngarkon, setNgarkon] = useState(true);
 
   useEffect(() => {
@@ -19,11 +20,12 @@ export function useRoli() {
       }
       const { data } = await supabase
         .from("profilet")
-        .select("roli")
+        .select("roli, specialisti")
         .eq("user_id", u.user.id)
         .maybeSingle();
       if (aktiv) {
         setRoli(data?.roli === "admin" ? "admin" : "klient");
+        setSpecialisti(data?.specialisti ?? null);
         setNgarkon(false);
       }
     })();
@@ -32,5 +34,5 @@ export function useRoli() {
     };
   }, []);
 
-  return { roli, ngarkon, eshteAdmin: roli === "admin" };
+  return { roli, specialisti, ngarkon, eshteAdmin: roli === "admin" };
 }
