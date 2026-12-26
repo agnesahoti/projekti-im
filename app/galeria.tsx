@@ -7,29 +7,38 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import KthehuButon from "../components/KthehuButon";
 import { ngjyrat } from "../constants/ngjyrat";
 import { serif } from "../constants/shkronjat";
-import { type FotoGalerie } from "../data/salloni";
+import { specialistet, type FotoGalerie } from "../data/salloni";
 import { BUKETA, useGaleria, type Foto } from "../lib/galeria";
 import { useRoli } from "../lib/roli";
 import { supabase } from "../lib/supabase";
 
 type Kategoria = FotoGalerie["kategoria"];
 
-const filtrat: { id: "te-gjitha" | Kategoria; emri: string }[] = [
+const emratKategorive: Record<Kategoria, string> = {
+  thonj: "Thonj",
+  floke: "Flokë",
+  qerpike: "Qerpikë",
+  salloni: "Salloni",
+};
+// Skedat: të gjitha, secila specialiste me fotot e saj, dhe salloni.
+const filtrat: { id: string; emri: string }[] = [
   { id: "te-gjitha", emri: "Të gjitha" },
-  { id: "thonj", emri: "Thonj" },
-  { id: "floke", emri: "Flokë" },
-  { id: "qerpike", emri: "Qerpikë" },
+  ...specialistet.map((s) => ({ id: s.emri, emri: s.emri })),
   { id: "salloni", emri: "Salloni" },
 ];
-const kategorite = filtrat.filter((f) => f.id !== "te-gjitha") as { id: Kategoria; emri: string }[];
 const lartesite = [190, 150, 200];
 
 export default function Galeria() {
-  const { eshteAdmin } = useRoli();
-  const [filtri, setFiltri] = useState<(typeof filtrat)[number]["id"]>("te-gjitha");
+  const { eshteAdmin, specialisti } = useRoli();
+  const [filtri, setFiltri] = useState<string>("te-gjitha");
   const { fotot, rifresko } = useGaleria();
   const [panelShto, setPanelShto] = useState(false);
-  const [kategoria, setKategoria] = useState<Kategoria>("thonj");
+  const [zgjedhur, setZgjedhur] = useState<Kategoria>("thonj");
+  // Specialistja shton vetëm kategoritë e saj (dhe fotot e sallonit); admini pa specialiste mund të shtojë çdo kategori.
+  const lejuara: Kategoria[] = specialisti
+    ? [...(specialistet.find((s) => s.emri === specialisti)?.kategorite ?? []), "salloni"]
+    : ["thonj", "floke", "qerpike", "salloni"];
+  const kategoria: Kategoria = lejuara.includes(zgjedhur) ? zgjedhur : lejuara[0];
   const [ngarkon, setNgarkon] = useState(false);
 
   const shtoFoto = async () => {
@@ -45,11 +54,12 @@ export default function Galeria() {
       for (let i = 0; i < binar.length; i++) buf[i] = binar.charCodeAt(i);
       const lloji = asset.mimeType ?? "image/jpeg";
       const zgjerimi = lloji.split("/")[1]?.replace("jpeg", "jpg") ?? "jpg";
-      const shtegu = `${kategoria}/${Date.now()}.${zgjerimi}`;
+      const dosja = specialisti ? specialisti.toLowerCase() : kategoria;
+      const shtegu = `${dosja}/${Date.now()}.${zgjerimi}`;
 
       const { error: e1 } = await supabase.storage.from(BUKETA).upload(shtegu, buf, { contentType: lloji });
       if (e1) throw e1;
-      const { error: e2 } = await supabase.from("galeria_fotot").insert({ shtegu, kategoria });
+      const { error: e2 } = await supabase.from("galeria_fotot").insert({ shtegu, kategoria, specialisti });
       if (e2) {
         await supabase.storage.from(BUKETA).remove([shtegu]);
         throw e2;
@@ -84,7 +94,15 @@ export default function Galeria() {
     ]);
   };
 
-  const lista = fotot.filter((f) => filtri === "te-gjitha" || f.kategoria === filtri);
+  // Admini fshin vetëm fotot e veta (ose ato demo pa pronare).
+  const mundTaFshij = (f: Foto) =>
+    eshteAdmin && (!f.idDb || specialisti === null || f.specialisti == null || f.specialisti === specialisti);
+
+  const lista = fotot.filter((f) => {
+    if (filtri === "te-gjitha") return true;
+    if (filtri === "salloni") return f.kategoria === "salloni";
+    return f.specialisti === filtri;
+  });
   const kolona = [lista.filter((_, i) => i % 2 === 0), lista.filter((_, i) => i % 2 === 1)];
 
   return (
@@ -104,16 +122,18 @@ export default function Galeria() {
 
       {eshteAdmin && panelShto ? (
         <View style={styles.paneli}>
-          <Text style={styles.paneliTitulli}>Zgjidh kategorinë e fotos</Text>
+          <Text style={styles.paneliTitulli}>
+            {specialisti ? `Foto te ${specialisti}: zgjidh kategorinë` : "Zgjidh kategorinë e fotos"}
+          </Text>
           <View style={styles.paneliKategorite}>
-            {kategorite.map((k) => (
+            {lejuara.map((k) => (
               <Pressable
-                key={k.id}
-                style={[styles.pilula, kategoria === k.id && styles.pilulaAktive]}
-                onPress={() => setKategoria(k.id)}
+                key={k}
+                style={[styles.pilula, kategoria === k && styles.pilulaAktive]}
+                onPress={() => setZgjedhur(k)}
                 accessibilityRole="button"
               >
-                <Text style={[styles.pilulaTekst, kategoria === k.id && styles.pilulaTekstAktive]}>{k.emri}</Text>
+                <Text style={[styles.pilulaTekst, kategoria === k && styles.pilulaTekstAktive]}>{emratKategorive[k]}</Text>
               </Pressable>
             ))}
           </View>
@@ -150,7 +170,12 @@ export default function Galeria() {
                   contentPosition="top center"
                   accessibilityLabel={f.pershkrimi}
                 />
-                {eshteAdmin ? (
+                {f.specialisti ? (
+                  <View style={styles.etiketa}>
+                    <Text style={styles.etiketaTekst}>{f.specialisti}</Text>
+                  </View>
+                ) : null}
+                {mundTaFshij(f) ? (
                   <Pressable style={styles.fshi} onPress={() => fshiFoto(f)} accessibilityLabel="Fshi foton">
                     <Ionicons name="trash-outline" size={18} color={ngjyrat.bardhe} />
                   </Pressable>
@@ -214,6 +239,17 @@ const styles = StyleSheet.create({
   rrjeta: { flexDirection: "row", gap: 10, paddingHorizontal: 24, paddingBottom: 32, alignItems: "flex-start" },
   kolona: { flex: 1, gap: 10 },
   foto: { width: "100%", borderRadius: 20, backgroundColor: ngjyrat.fotoBosh },
+  etiketa: {
+    position: "absolute",
+    left: 8,
+    bottom: 8,
+    paddingHorizontal: 10,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: "rgba(42,26,33,0.7)",
+    justifyContent: "center",
+  },
+  etiketaTekst: { color: ngjyrat.bardhe, fontSize: 12, fontWeight: "700" },
   fshi: {
     position: "absolute",
     top: 8,
